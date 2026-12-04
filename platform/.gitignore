@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 .pglite/
+.pglite-*/
 .env
 .env*.local
 next-env.d.ts

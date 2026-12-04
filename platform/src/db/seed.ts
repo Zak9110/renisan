@@ -56,6 +56,102 @@ export async function seed(db: Db) {
     ])
     .returning({ id: opportunities.id });
 
+  // A spread of fake published listings so every feed state (types, funding, urgency) shows in dev.
+  const day = 24 * 3600 * 1000;
+  const extras: {
+    type: (typeof opportunities.$inferInsert)["type"];
+    en: string;
+    ar: string;
+    days: number | null;
+    funding: "full" | "partial" | "stipend" | "none";
+    levels: string[];
+    countries: string[];
+    eligibility: "yes" | "unclear";
+  }[] = [
+    {
+      type: "scholarship",
+      en: "Example Master's Scholarship",
+      ar: "منحة ماجستير تجريبية",
+      days: 5,
+      funding: "full",
+      levels: ["graduate"],
+      countries: ["DE"],
+      eligibility: "yes",
+    },
+    {
+      type: "exchange",
+      en: "Example Semester Exchange",
+      ar: "تبادل فصلي تجريبي",
+      days: 18,
+      funding: "full",
+      levels: ["undergrad"],
+      countries: ["US"],
+      eligibility: "yes",
+    },
+    {
+      type: "fellowship",
+      en: "Example Leadership Fellowship",
+      ar: "زمالة قيادة تجريبية",
+      days: 45,
+      funding: "stipend",
+      levels: ["undergrad", "graduate"],
+      countries: ["GB"],
+      eligibility: "unclear",
+    },
+    {
+      type: "internship",
+      en: "Example Summer Internship",
+      ar: "تدريب صيفي تجريبي",
+      days: 12,
+      funding: "partial",
+      levels: ["undergrad"],
+      countries: ["IQ"],
+      eligibility: "yes",
+    },
+    {
+      type: "competition",
+      en: "Example Coding Competition",
+      ar: "مسابقة برمجة تجريبية",
+      days: 2,
+      funding: "none",
+      levels: ["grade12", "undergrad"],
+      countries: ["IQ"],
+      eligibility: "yes",
+    },
+    {
+      type: "training",
+      en: "Example Online English Course",
+      ar: "دورة إنجليزية تجريبية عبر الإنترنت",
+      days: null,
+      funding: "full",
+      levels: ["grade12", "undergrad", "graduate"],
+      countries: [],
+      eligibility: "yes",
+    },
+  ];
+  await db.insert(opportunities).values(
+    extras.map((e, i) => ({
+      type: e.type,
+      title: { en: `${SAMPLE_PREFIX} ${e.en}`, ar: `${SAMPLE_PREFIX} ${e.ar}` },
+      summary: { en: "Fake listing for local development. Not a real opportunity." },
+      providerName: `${SAMPLE_PREFIX} Example Provider ${i + 1}`,
+      sourceUrl: `https://example.org/sample-${i + 1}`,
+      deadline: e.days == null ? null : new Date(now.getTime() + e.days * day),
+      deadlineStatus: e.days == null ? ("unknown" as const) : ("confirmed" as const),
+      rolling: e.days == null,
+      status: "published" as const,
+      iraqiEligibility: e.eligibility,
+      levels: e.levels,
+      countries: e.countries,
+      fundingType: e.funding,
+      needsReview: ["ckb", "kmr"],
+      verifiedBy: editorId,
+      verifiedAt: now,
+      lastCheckedAt: now,
+      createdBy: editorId,
+    })),
+  );
+
   const first = rows[0];
   if (first) {
     await db.insert(eligibilityRules).values({
@@ -67,7 +163,7 @@ export async function seed(db: Db) {
       explanation: { en: "Requires an average of 80% or more" },
     });
   }
-  return { inserted: rows.length };
+  return { inserted: rows.length + extras.length };
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;

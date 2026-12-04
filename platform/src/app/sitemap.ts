@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "",
       "/opportunities",
       "/admissions",
+      "/guides",
       "/submit",
       ...(phase2Enabled ? ["/helpers", "/community"] : []),
     ]) {

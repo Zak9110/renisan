@@ -174,7 +174,7 @@ describe("seed", () => {
     await runMigrations(fresh, URL_);
     await seed(fresh);
     const rows = await fresh.select().from(opportunities);
-    expect(rows.length).toBe(2);
+    expect(rows.length).toBe(8);
     for (const r of rows) {
       expect(Object.values(r.title).every((t) => t?.startsWith(SAMPLE_PREFIX))).toBe(true);
       expect(new URL(r.sourceUrl).hostname).toBe("example.org");

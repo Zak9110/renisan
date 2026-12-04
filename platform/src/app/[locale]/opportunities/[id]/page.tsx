@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import type { Locale } from "@/i18n/config";
+import type { Metadata } from "next";
+import { pickText, type Locale } from "@/i18n/config";
 import { NavBar } from "@/components/NavBar";
 import { OpportunityDetailClient } from "@/components/OpportunityDetailClient";
 import { getCurrentSessionUser } from "@/lib/auth/session";
@@ -8,6 +9,22 @@ import { getDb } from "@/lib/db-singleton";
 import { getOpportunityDetail } from "@/lib/opportunities/service";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}): Promise<Metadata> {
+  const { locale, id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return {};
+  const detail = await getOpportunityDetail(await getDb(), id, null);
+  if (!detail) return {};
+  const o = detail.opportunity;
+  return {
+    title: pickText(o.title, locale as Locale),
+    description: pickText(o.summary, locale as Locale) || o.providerName,
+  };
+}
 
 export default async function OpportunityDetailPage({
   params,
@@ -30,7 +47,7 @@ export default async function OpportunityDetailPage({
   return (
     <>
       <NavBar locale={locale} />
-      <main id="main-content" className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8">
+      <main id="main-content" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
         <OpportunityDetailClient
           locale={locale as Locale}
           opportunity={{
