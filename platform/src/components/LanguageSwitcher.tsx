@@ -1,10 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check, ChevronDown, Languages } from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { locales, localeNames, dirOf } from "@/i18n/config";
+
+/**
+ * Click handler that switches locale but keeps the current query string (filters, averages).
+ * The query is read at click time because the feed and checker update it with history.replaceState.
+ * Modified clicks (new tab etc.) fall through to the plain link.
+ */
+function useKeepQuery(pathname: string) {
+  const router = useRouter();
+  return (locale: string) => (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    const search = window.location.search;
+    if (!search || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    router.push(`${pathname}${search}`, { locale });
+  };
+}
 
 const shortNames: Record<string, string> = { ar: "عربي", ckb: "سۆرانی", kmr: "Kurmancî", en: "EN" };
 
@@ -12,6 +27,7 @@ const shortNames: Record<string, string> = { ar: "عربي", ckb: "سۆرانی"
 export function LanguageMenu({ current }: { current: string }) {
   const t = useTranslations("LanguageSwitcher");
   const pathname = usePathname();
+  const keepQuery = useKeepQuery(pathname);
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -40,6 +56,7 @@ export function LanguageMenu({ current }: { current: string }) {
             <Link
               href={pathname}
               locale={l}
+              onClick={keepQuery(l)}
               lang={l}
               dir={dirOf(l)}
               aria-current={l === current ? "true" : undefined}
@@ -59,6 +76,7 @@ export function LanguageMenu({ current }: { current: string }) {
 export function LanguageSwitcher({ current }: { current: string }) {
   const t = useTranslations("LanguageSwitcher");
   const pathname = usePathname();
+  const keepQuery = useKeepQuery(pathname);
   return (
     <nav aria-label={t("label")}>
       <ul className="flex flex-wrap gap-2">
@@ -67,6 +85,7 @@ export function LanguageSwitcher({ current }: { current: string }) {
             <Link
               href={pathname}
               locale={l}
+              onClick={keepQuery(l)}
               lang={l}
               dir={dirOf(l)}
               aria-current={l === current ? "true" : undefined}

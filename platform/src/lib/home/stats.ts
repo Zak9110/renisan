@@ -31,7 +31,7 @@ export async function getHomeStats(db: Db, now: Date = new Date()): Promise<Home
 
   // Confirmed deadlines first (soonest), then rolling listings.
   const dated = open
-    .filter((r) => r.opportunity.deadline && r.opportunity.deadlineStatus === "confirmed")
+    .filter((r) => !r.opportunity.rolling && r.opportunity.deadline && r.opportunity.deadlineStatus === "confirmed")
     .sort((a, b) => a.opportunity.deadline!.getTime() - b.opportunity.deadline!.getTime());
   const rolling = open.filter((r) => r.opportunity.rolling);
   const closingSoon = [...dated, ...rolling].slice(0, 4).map(({ opportunity: o }) => ({

@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { pickText, type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
-import { daysUntil, formatDate } from "@/lib/dates";
+import { baghdadDate, daysUntil, formatDate } from "@/lib/dates";
 import { DeadlineChip } from "./DeadlineChip";
 import { fieldLabel, reasonText } from "./matchText";
 import { typeIcon, typeTone } from "./opportunityMeta";
@@ -71,6 +71,7 @@ export interface OpportunityDetailProps {
     title: Record<string, string | undefined>;
     providerName: string;
     deadline?: string | null;
+    deadlineStatus?: string | null;
     rolling: boolean;
   }[];
 }
@@ -81,9 +82,19 @@ const verdictStyle = {
   NO_GO: { cls: "bg-danger-soft text-danger border-danger/30", icon: XCircle },
 } as const;
 
+/** Localized country name for ISO codes; free-text names (e.g. from the importer) pass through unchanged. */
+function regionName(c: string, locale: string): string {
+  if (!/^(?:[A-Za-z]{2}|\d{3})$/.test(c)) return c;
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(c.toUpperCase()) ?? c;
+  } catch {
+    return c;
+  }
+}
+
 /** One all-day calendar event for the deadline, built on the device (nothing is uploaded). */
 function buildIcs(id: string, title: string, deadline: Date, url: string) {
-  const d = deadline.toISOString().slice(0, 10).replace(/-/g, "");
+  const d = baghdadDate(deadline).replace(/-/g, "");
   const stamp = new Date()
     .toISOString()
     .replace(/[-:]/g, "")
@@ -180,8 +191,12 @@ export function OpportunityDetailClient({
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "renisan-deadline.ics";
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1000);
   };
 
   const handleReport = async (e: React.FormEvent) => {
@@ -220,7 +235,7 @@ export function OpportunityDetailClient({
             icon: Globe2,
             label: t("factCountries"),
             value: opportunity.countries
-              .map((c) => new Intl.DisplayNames([locale], { type: "region" }).of(c) ?? c)
+              .map((c) => regionName(c, locale))
               .join(" · "),
           },
         ]
@@ -390,7 +405,11 @@ export function OpportunityDetailClient({
                       <span className="text-xs text-muted">
                         <bdi>{s.providerName}</bdi>
                       </span>
-                      <DeadlineChip deadline={s.deadline} rolling={s.rolling} />
+                      <DeadlineChip
+                        deadline={s.deadline}
+                        rolling={s.rolling}
+                        estimated={s.deadlineStatus === "estimated"}
+                      />
                     </Link>
                   </li>
                 ))}
@@ -405,7 +424,7 @@ export function OpportunityDetailClient({
             <div className="rounded-xl bg-surface-2 p-4 text-center">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("deadlineLabel")}</p>
               <p className="mt-1 text-lg font-extrabold">{formattedDeadline}</p>
-              {!opportunity.rolling && days != null && !expired && (
+              {!opportunity.rolling && days != null && days >= 0 && !expired && (
                 <p className="mt-0.5 text-sm text-muted">
                   {days === 0 ? tc("closesToday") : tc("daysLeft", { count: days })}
                   {opportunity.deadlineStatus === "estimated" ? ` · ${tc("estimated")}` : ""}

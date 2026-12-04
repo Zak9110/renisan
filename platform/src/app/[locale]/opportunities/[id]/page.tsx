@@ -63,6 +63,7 @@ export default async function OpportunityDetailPage({
             title: s.title,
             providerName: s.providerName,
             deadline: s.deadline?.toISOString() ?? null,
+            deadlineStatus: s.deadlineStatus ?? null,
             rolling: s.rolling,
           }))}
         />

@@ -29,7 +29,8 @@ export function DeadlineChip({
     );
   }
   const days = daysUntil(deadline);
-  if (days == null) return null;
+  // Past deadlines (including stale estimates) get no countdown.
+  if (days == null || days < 0) return null;
   const urgency = estimated ? "none" : deadlineUrgency(days);
   return (
     <span className={`chip ${tone[urgency]}`}>

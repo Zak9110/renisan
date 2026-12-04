@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import {
   Bookmark,
   BookmarkCheck,
@@ -19,7 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { pickText, type Locale } from "@/i18n/config";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { DeadlineChip } from "./DeadlineChip";
 import { reasonText } from "./matchText";
 import { OPPORTUNITY_TYPES, typeIcon, typeTone } from "./opportunityMeta";
@@ -106,12 +105,10 @@ function FilterGroup({ title, children }: { title: string; children: React.React
   );
 }
 
-export function OpportunitiesFeedClient({ locale }: { locale: Locale }) {
+export function OpportunitiesFeedClient({ locale, initialQuery = "" }: { locale: Locale; initialQuery?: string }) {
   const t = useTranslations("Opportunities");
   const tc = useTranslations("Common");
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [searchParams] = useState(() => new URLSearchParams(initialQuery));
 
   const [items, setItems] = useState<OpportunityItemDto[]>([]);
   const [userLists, setUserLists] = useState<SimpleListDto[]>([]);
@@ -183,8 +180,10 @@ export function OpportunitiesFeedClient({ locale }: { locale: Locale }) {
     if (iraqiOnly) params.set("iraqi", "yes");
     if (sort !== "deadline") params.set("sort", sort);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [q, typeFilter, funding, closingDays, iraqiOnly, sort, pathname, router]);
+    // history.replaceState updates the address bar without a server round trip per keystroke.
+    const path = window.location.pathname;
+    window.history.replaceState(window.history.state, "", qs ? `${path}?${qs}` : path);
+  }, [q, typeFilter, funding, closingDays, iraqiOnly, sort]);
 
   useEffect(() => {
     let active = true;
@@ -218,7 +217,13 @@ export function OpportunitiesFeedClient({ locale }: { locale: Locale }) {
   }, [q, typeFilter, funding, closingDays, iraqiOnly, eligibleOnly, guestLevel, guestGpa, guestBirthYear]);
 
   const sorted = useMemo(() => {
-    if (sort === "deadline") return items; // the API already orders by deadline
+    if (sort === "deadline") {
+      // The API ranks by match first when a profile is set, so order by deadline here.
+      // Rolling and undated listings go last.
+      const key = (o: OpportunityItemDto["opportunity"]) =>
+        !o.rolling && o.deadline ? new Date(o.deadline).getTime() : Number.POSITIVE_INFINITY;
+      return [...items].sort((a, b) => key(a.opportunity) - key(b.opportunity));
+    }
     return [...items].sort(
       (a, b) =>
         new Date(b.opportunity.verifiedAt ?? 0).getTime() - new Date(a.opportunity.verifiedAt ?? 0).getTime(),

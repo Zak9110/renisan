@@ -1,10 +1,28 @@
 // Pure date helpers, safe for client and server components.
 
-/** Whole days from now until the deadline (0 = closes today), or null when there is no date. */
+const baghdadDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Baghdad",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** The calendar date (YYYY-MM-DD) of an instant in Asia/Baghdad, the timezone the site shows dates in. */
+export function baghdadDate(value: string | Date): string {
+  return baghdadDay.format(typeof value === "string" ? new Date(value) : value);
+}
+
+/**
+ * Calendar days from today until the deadline's day, both in Asia/Baghdad.
+ * 0 = closes today, negative = already passed, null = no date.
+ */
 export function daysUntil(deadline: string | Date | null | undefined, now: Date = new Date()): number | null {
   if (!deadline) return null;
-  const d = typeof deadline === "string" ? new Date(deadline) : deadline;
-  return Math.max(0, Math.ceil((d.getTime() - now.getTime()) / 86_400_000));
+  const toUtcMidnight = (ymd: string) => {
+    const [y = 0, m = 1, d = 1] = ymd.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((toUtcMidnight(baghdadDate(deadline)) - toUtcMidnight(baghdadDate(now))) / 86_400_000);
 }
 
 /** Urgency bucket used to color deadline chips. */

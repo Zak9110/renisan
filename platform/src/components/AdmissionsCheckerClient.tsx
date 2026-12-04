@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   Building2,
@@ -19,7 +18,6 @@ import {
   Trophy,
 } from "lucide-react";
 import { pickText, type Locale } from "@/i18n/config";
-import { usePathname, useRouter } from "@/i18n/navigation";
 
 interface I18nMap {
   ar?: string;
@@ -76,12 +74,10 @@ const bandStyle = {
   reach: { chip: "bg-warning-soft text-warning", bar: "bg-warning", icon: TrendingUp },
 } as const;
 
-export function AdmissionsCheckerClient({ locale }: { locale: Locale }) {
+export function AdmissionsCheckerClient({ locale, initialQuery = "" }: { locale: Locale; initialQuery?: string }) {
   const t = useTranslations("Admissions");
   const tc = useTranslations("Common");
-  const router = useRouter();
-  const pathname = usePathname();
-  const sp = useSearchParams();
+  const [sp] = useState(() => new URLSearchParams(initialQuery));
 
   const initialSystem = sp.get("system");
   const initialStream = sp.get("stream");
@@ -151,8 +147,9 @@ export function AdmissionsCheckerClient({ locale }: { locale: Locale }) {
     const params = new URLSearchParams({ average, system, stream });
     if (governorate !== "all") params.set("gov", governorate);
     if (includeReach) params.set("reach", "1");
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [average, system, stream, governorate, includeReach, pathname, router]);
+    // history.replaceState updates the address bar without a server round trip per keystroke.
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params.toString()}`);
+  }, [average, system, stream, governorate, includeReach]);
 
   const label = (prefix: string, value: string) => {
     const key = `${prefix}${value.charAt(0).toUpperCase()}${value.slice(1)}`;
