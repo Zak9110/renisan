@@ -57,9 +57,22 @@ export function PwaStatusBar() {
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-        // Service worker registration is best-effort (e.g. skipped in private contexts)
-      });
+      if (process.env.NODE_ENV === "production") {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+          // Service worker registration is best-effort (e.g. skipped in private contexts)
+        });
+      } else {
+        // Dev chunks keep the same URL across edits, so a cache-first worker would serve stale
+        // CSS/JS next to fresh HTML and break the page. Remove any worker and its caches in dev.
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .then(() => ("caches" in window ? caches.keys() : []))
+          .then((keys) =>
+            Promise.all(keys.filter((k) => k.startsWith("renisan-")).map((k) => caches.delete(k))),
+          )
+          .catch(() => {});
+      }
     }
 
     return () => {

@@ -7,6 +7,7 @@ import { OpportunityDetailClient } from "@/components/OpportunityDetailClient";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db-singleton";
 import { getOpportunityDetail } from "@/lib/opportunities/service";
+import { regionName } from "@/lib/regions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,16 @@ export async function generateMetadata({
   const detail = await getOpportunityDetail(await getDb(), id, null);
   if (!detail) return {};
   const o = detail.opportunity;
+  const title = pickText(o.title, locale as Locale);
+  const description = pickText(o.summary, locale as Locale) || o.providerName;
   return {
-    title: pickText(o.title, locale as Locale),
-    description: pickText(o.summary, locale as Locale) || o.providerName,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      ...(o.imageUrl ? { images: [{ url: o.imageUrl }] } : {}),
+    },
   };
 }
 
@@ -50,6 +58,7 @@ export default async function OpportunityDetailPage({
       <main id="main-content" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
         <OpportunityDetailClient
           locale={locale as Locale}
+          countryLabels={opportunity.countries.map((c) => regionName(c, locale))}
           opportunity={{
             ...opportunity,
             deadline: opportunity.deadline?.toISOString() ?? null,
@@ -60,8 +69,10 @@ export default async function OpportunityDetailPage({
           expired={expired}
           similar={similar.map((s) => ({
             id: s.id,
+            type: s.type,
             title: s.title,
             providerName: s.providerName,
+            imageUrl: s.imageUrl ?? null,
             deadline: s.deadline?.toISOString() ?? null,
             deadlineStatus: s.deadlineStatus ?? null,
             rolling: s.rolling,

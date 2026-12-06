@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { pickText, type Locale } from "@/i18n/config";
+import { formatDate } from "@/lib/dates";
 
 interface QuestionDto {
   id: string;
@@ -443,9 +444,8 @@ export function CommunityClient({ locale }: { locale: Locale }) {
                     <bdi>{pickText(ev.title, locale)}</bdi>
                   </strong>
                   <p className="text-xs text-muted">
-                    {ev.hostName} ·{" "}
-                    {new Intl.DateTimeFormat(locale, {
-                      dateStyle: "medium",
+                    {ev.hostName} · {formatDate(ev.startsAt, locale)}{" "}
+                    {new Intl.DateTimeFormat("en-GB", {
                       timeStyle: "short",
                       timeZone: "Asia/Baghdad",
                     }).format(new Date(ev.startsAt))}{" "}

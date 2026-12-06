@@ -134,8 +134,10 @@ export type DeadlineUrgency = "urgent" | "soon" | "upcoming" | "estimated" | "ro
 
 export interface UserDeadlineEntry {
   opportunityId: string;
+  type: string;
   title: Record<string, string | undefined>;
   providerName: string;
+  imageUrl: string | null;
   applyUrl: string | null;
   sourceUrl: string;
   state: "saved" | "applied" | "got_it" | "rejected" | "dismissed";
@@ -186,8 +188,10 @@ export async function getUserDeadlines(
 
       return {
         opportunityId: opp.id,
+        type: opp.type,
         title: opp.title,
         providerName: opp.providerName,
+        imageUrl: opp.imageUrl ?? null,
         applyUrl: opp.applyUrl,
         sourceUrl: opp.sourceUrl,
         state: tracked.state,

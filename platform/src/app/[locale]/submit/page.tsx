@@ -16,7 +16,7 @@ export default function SubmitPage({ params }: { params: Promise<{ locale: strin
       <NavBar locale={locale} />
       <main id="main-content">
         <PageHeader icon={PlusCircle} title={t("title")} subtitle={t("subtitle")} />
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
+        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
           <SubmitOpportunityClient locale={locale as "ar" | "ckb" | "kmr" | "en"} />
         </div>
       </main>

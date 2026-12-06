@@ -11,8 +11,8 @@ export default function NotFound() {
       <NavBar locale={locale} />
       <main id="main-content" className="hero-glow flex min-h-[70dvh] items-center justify-center px-4 py-16">
         <div className="flex max-w-md flex-col items-center gap-5 text-center">
-          <span className="flex size-16 items-center justify-center rounded-3xl bg-accent-soft text-accent">
-            <Compass className="size-8" aria-hidden="true" />
+          <span className="icon-3d size-18 rounded-3xl">
+            <Compass className="size-9" aria-hidden="true" />
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight">{t("title")}</h1>
           <p className="text-muted">{t("body")}</p>

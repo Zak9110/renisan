@@ -77,6 +77,8 @@ describe("M2/M3: public submit, editor review console, 3-report auto-hide & veri
       summary: "Full tuition for Iraqi undergraduates",
       providerName: "SAMPLE — University",
       sourceUrl: "https://example.org/m3-flow",
+      imageUrl: "https://cdn.example.org/m3-cover.jpg",
+      media: [{ kind: "poster", url: "https://cdn.example.org/m3-poster.jpg" }],
       deadline: new Date("2027-04-01T00:00:00Z"),
       locale: "en",
       submittedBy: memberId,
@@ -107,6 +109,11 @@ describe("M2/M3: public submit, editor review console, 3-report auto-hide & veri
         deadline: new Date("2027-04-01T20:59:59Z"),
         deadlineStatus: "confirmed",
         iraqiEligibility: "yes",
+        imageUrl: "https://cdn.example.org/m3-verified-cover.jpg",
+        media: [
+          { kind: "poster", url: "https://cdn.example.org/m3-poster.jpg" },
+          { kind: "video", url: "https://youtu.be/abcDEF12345" },
+        ],
         rules: [{ field: "gpaPercent", operator: "gte", value: 85, mandatory: true }],
         action: "publish",
       },
@@ -114,9 +121,11 @@ describe("M2/M3: public submit, editor review console, 3-report auto-hide & veri
     );
     expect(published.ok).toBe(true);
 
-    // Detail view returns listing + explainable match
+    // Detail view returns listing + explainable match + curated media
     const detail = await getOpportunityDetail(db, oppId, { gpaPercent: 90 }, now);
     expect(detail?.opportunity.status).toBe("published");
+    expect(detail?.opportunity.imageUrl).toBe("https://cdn.example.org/m3-verified-cover.jpg");
+    expect(detail?.opportunity.media).toHaveLength(2);
     expect(detail?.match?.verdict).toBe("GO");
 
     // Community reporting: duplicate fingerprint rejected; 3 independent reports auto-hide the listing

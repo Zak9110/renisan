@@ -54,7 +54,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[16rem_1fr]">
           <nav aria-label={t("contents")} className="hidden lg:block">
             <div className="sticky top-20 flex flex-col gap-1">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("contents")}</p>
+              <p className="mb-2 text-sm font-semibold text-muted">{t("contents")}</p>
               {guides.map(({ id, icon: Icon }) => (
                 <a
                   key={id}
@@ -70,9 +70,9 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
 
           <div className="flex flex-col gap-6">
             {guides.map(({ id, icon: Icon, steps, cta }) => (
-              <section key={id} id={id} className="card flex flex-col gap-4 p-6 sm:p-8">
+              <section key={id} id={id} className="card-3d flex flex-col gap-4 p-6 sm:p-8">
                 <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                  <span className="icon-3d size-13 shrink-0">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <div>

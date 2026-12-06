@@ -30,7 +30,8 @@ export function SiteFooter({ locale }: { locale: string }) {
   ];
 
   return (
-    <footer className="mt-16 border-t border-border bg-surface pb-20 sm:pb-0">
+    <footer className="relative mt-24 overflow-hidden bg-surface pb-20 sm:pb-0">
+      <div aria-hidden="true" className="frieze" />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div className="flex flex-col gap-4">
           <Link href="/" className="flex items-center gap-2.5 self-start">
@@ -38,21 +39,21 @@ export function SiteFooter({ locale }: { locale: string }) {
             <span className="text-lg font-extrabold tracking-tight">Renisan</span>
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-muted">{t("about")}</p>
-          <p className="flex items-start gap-2 text-sm text-muted">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+          <p className="flex max-w-xs items-start gap-2 text-xs font-medium text-muted">
+            <ShieldCheck className="mt-px size-4 shrink-0 text-success" aria-hidden="true" />
             {t("trust")}
           </p>
         </div>
 
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="mb-3 text-sm font-semibold">{col.title}</h2>
+            <h2 className="mb-3 text-sm font-bold">{col.title}</h2>
             <ul className="flex flex-col gap-1">
               {col.links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="inline-flex min-h-9 items-center text-sm text-muted hover:text-accent"
+                    className="inline-flex min-h-9 items-center text-sm font-medium text-muted transition-colors hover:text-accent"
                   >
                     {l.label}
                   </Link>
@@ -63,7 +64,7 @@ export function SiteFooter({ locale }: { locale: string }) {
         ))}
 
         <div>
-          <h2 className="mb-3 text-sm font-semibold">{t("language")}</h2>
+          <h2 className="mb-3 text-sm font-bold">{t("language")}</h2>
           <LanguageSwitcher current={locale} />
         </div>
       </div>

@@ -69,12 +69,33 @@ const ROWS_COLLAPSED = 6;
 const UNIS_PER_PAGE = 12;
 
 const bandStyle = {
-  safe: { chip: "bg-success-soft text-success", bar: "bg-success", icon: Trophy },
-  target: { chip: "bg-accent-soft text-accent", bar: "bg-accent", icon: Target },
-  reach: { chip: "bg-warning-soft text-warning", bar: "bg-warning", icon: TrendingUp },
+  safe: {
+    chip: "bg-success-soft text-success",
+    orb: "bg-success-soft text-success",
+    bar: "bg-success",
+    icon: Trophy,
+  },
+  target: {
+    chip: "bg-accent-soft text-accent",
+    orb: "bg-accent-soft text-accent",
+    bar: "bg-accent",
+    icon: Target,
+  },
+  reach: {
+    chip: "bg-warning-soft text-warning",
+    orb: "bg-warning-soft text-warning",
+    bar: "bg-warning",
+    icon: TrendingUp,
+  },
 } as const;
 
-export function AdmissionsCheckerClient({ locale, initialQuery = "" }: { locale: Locale; initialQuery?: string }) {
+export function AdmissionsCheckerClient({
+  locale,
+  initialQuery = "",
+}: {
+  locale: Locale;
+  initialQuery?: string;
+}) {
   const t = useTranslations("Admissions");
   const tc = useTranslations("Common");
   const [sp] = useState(() => new URLSearchParams(initialQuery));
@@ -206,8 +227,8 @@ export function AdmissionsCheckerClient({ locale, initialQuery = "" }: { locale:
 
       <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
         {/* Inputs */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
-          <section className="card flex flex-col gap-5 p-5">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-22 lg:self-start">
+          <section className="card-3d flex flex-col gap-5 p-5">
             <label className="flex flex-col gap-2 text-start text-sm">
               <span className="font-semibold">{t("averageLabel")}</span>
               <input
@@ -395,8 +416,8 @@ export function AdmissionsCheckerClient({ locale, initialQuery = "" }: { locale:
                 const style = bandStyle[band];
                 const Icon = style.icon;
                 return (
-                  <div key={band} className="card flex flex-col gap-1 p-4 text-start">
-                    <span className={`flex size-9 items-center justify-center rounded-xl ${style.chip}`}>
+                  <div key={band} className="card-3d flex flex-col gap-1 p-4 text-start">
+                    <span className={`icon-3d size-10 ${style.orb}`}>
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <p className="mt-2 text-2xl font-extrabold tabular-nums sm:text-3xl">
@@ -462,7 +483,7 @@ export function AdmissionsCheckerClient({ locale, initialQuery = "" }: { locale:
                 const showAll = expandedUnis.has(group.universityId);
                 const rows = showAll ? group.items : group.items.slice(0, ROWS_COLLAPSED);
                 return (
-                  <section key={group.universityId} className="card overflow-hidden text-start">
+                  <section key={group.universityId} className="card-3d overflow-hidden text-start">
                     <button
                       type="button"
                       onClick={() => toggleUni(group.universityId, index)}

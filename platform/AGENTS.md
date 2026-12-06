@@ -82,6 +82,8 @@ docs/                     specs (source of truth)
 
 Native mobile apps, open social feed, real-time chat/DMs, video calling inside the app, AI chatbot, scraping third-party sites, any Phase 2/3 work before Phase 1 acceptance criteria pass.
 
+Exception (founder decision, 2026-12-04): the daily harvester (`src/lib/ingestion/`) reads the RSS feeds of its listed sources and, when a feed has no full text, that item's own page. Rule-based only. Everything it finds goes to the editor queue as `in_review`; it never publishes. Items that score high enough are shown publicly with a "Not verified yet" label until an editor reviews them (see `.agents/rules/00-hard-rules.md`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

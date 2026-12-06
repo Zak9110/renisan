@@ -30,6 +30,25 @@ export async function seed(db: Db) {
         summary: { en: "Fake listing for local development." },
         providerName: `${SAMPLE_PREFIX} Example Foundation`,
         sourceUrl: "https://example.org/sample-scholarship",
+        imageUrl: "/visuals/type-scholarship.jpg",
+        media: [
+          {
+            kind: "poster",
+            url: "/visuals/hero-3d.jpg",
+            caption: {
+              en: "SAMPLE — Programme overview visual",
+              ar: "SAMPLE — ملصق تعريفي تجريبي للبرنامج",
+            },
+          },
+          {
+            kind: "image",
+            url: "/visuals/type-exchange.jpg",
+            caption: {
+              en: "SAMPLE — Campus & student exchange highlight",
+              ar: "SAMPLE — لمحة تجريبية عن الحرم الجامعي",
+            },
+          },
+        ],
         rolling: true,
         status: "published",
         iraqiEligibility: "yes",
@@ -136,6 +155,17 @@ export async function seed(db: Db) {
       summary: { en: "Fake listing for local development. Not a real opportunity." },
       providerName: `${SAMPLE_PREFIX} Example Provider ${i + 1}`,
       sourceUrl: `https://example.org/sample-${i + 1}`,
+      imageUrl: `/visuals/type-${e.type}.jpg`,
+      media:
+        i < 2
+          ? [
+              {
+                kind: "poster" as const,
+                url: "/visuals/hero-3d.jpg",
+                caption: { en: "SAMPLE — Official call visual", ar: "SAMPLE — ملصق الإعلان التجريبي" },
+              },
+            ]
+          : [],
       deadline: e.days == null ? null : new Date(now.getTime() + e.days * day),
       deadlineStatus: e.days == null ? ("unknown" as const) : ("confirmed" as const),
       rolling: e.days == null,

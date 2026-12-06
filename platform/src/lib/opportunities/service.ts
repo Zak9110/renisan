@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import {
   auditLog,
@@ -7,6 +7,7 @@ import {
   opportunities,
   opportunityReports,
   type I18nText,
+  type OpportunityMediaItem,
 } from "@/db/schema";
 import { checkScamRedFlags } from "@/lib/ingestion/daily";
 import {
@@ -26,6 +27,39 @@ export interface OpportunityListFilters {
   closingWithinDays?: number;
   q?: string;
   eligibleOnly?: "all" | "go" | "go_maybe";
+  /** "verified" = editor-approved only, "unverified" = auto-collected only. Needs includeUnverified. */
+  verification?: "all" | "verified" | "unverified";
+}
+
+/**
+ * Auto-collected listings (founder decision 2026-12-04): harvested items that passed the eligibility
+ * screen with at least this relevance score are shown publicly, before editor review, with a
+ * "not verified yet" label. They leave the feed when their (estimated) deadline passes, when an
+ * editor rejects them, or after 3 reports. Telegram alerts and reminders never include them.
+ */
+export const AUTO_LIST_MIN_SCORE = 45;
+
+type OppRow = typeof opportunities.$inferSelect;
+
+export function isAutoListed(o: OppRow, now: Date = new Date()): boolean {
+  return (
+    o.status === "in_review" &&
+    o.ingestScore != null &&
+    o.ingestScore >= AUTO_LIST_MIN_SCORE &&
+    o.iraqiEligibility !== "no" &&
+    !o.hiddenAt &&
+    (!o.deadline || o.deadline.getTime() > now.getTime())
+  );
+}
+
+/** SQL twin of isAutoListed (minus hiddenAt, which callers already filter). */
+function autoListedSql(now: Date) {
+  return and(
+    eq(opportunities.status, "in_review"),
+    gte(opportunities.ingestScore, AUTO_LIST_MIN_SCORE),
+    ne(opportunities.iraqiEligibility, "no"),
+    or(isNull(opportunities.deadline), gt(opportunities.deadline, now)),
+  )!;
 }
 
 export interface MatchedOpportunityRow {
@@ -39,8 +73,18 @@ export async function listPublicOpportunities(
   filters: OpportunityListFilters = {},
   profile?: MatchProfile | null,
   now: Date = new Date(),
+  /** Opt-in: the public website shows auto-collected items; alerts and reminders do not. */
+  options: { includeUnverified?: boolean } = {},
 ): Promise<MatchedOpportunityRow[]> {
-  const conditions = [eq(opportunities.status, "published"), isNull(opportunities.hiddenAt)];
+  const verification = options.includeUnverified ? (filters.verification ?? "all") : "verified";
+  const published = eq(opportunities.status, "published");
+  const visibility =
+    verification === "verified"
+      ? published
+      : verification === "unverified"
+        ? autoListedSql(now)
+        : or(published, autoListedSql(now))!;
+  const conditions = [visibility, isNull(opportunities.hiddenAt)];
 
   if (filters.type) conditions.push(eq(opportunities.type, filters.type));
   if (filters.fundingType) conditions.push(eq(opportunities.fundingType, filters.fundingType));
@@ -157,6 +201,8 @@ export async function createOpportunityDraft(
     providerName: string;
     sourceUrl: string;
     applyUrl?: string | null;
+    imageUrl?: string | null;
+    media?: OpportunityMediaItem[];
     deadline?: Date | null;
     deadlineStatus?: "confirmed" | "estimated" | "unknown";
     rolling?: boolean;
@@ -178,6 +224,8 @@ export async function createOpportunityDraft(
       providerName: input.providerName,
       sourceUrl: input.sourceUrl,
       applyUrl: input.applyUrl ?? input.sourceUrl,
+      imageUrl: input.imageUrl ?? null,
+      media: input.media ?? [],
       deadline: input.deadline ?? null,
       deadlineStatus: input.deadlineStatus ?? "unknown",
       rolling: input.rolling ?? false,
@@ -252,8 +300,8 @@ export async function getOpportunityDetail(
   if (!opp || opp.status === "removed" || opp.status === "rejected" || opp.status === "draft") {
     return null;
   }
-  // Hidden or in_review listings are not publicly viewable
-  if (opp.hiddenAt || opp.status === "in_review") {
+  // Hidden or in_review listings are not publicly viewable, except auto-listed ones (shown as unverified)
+  if (opp.hiddenAt || (opp.status === "in_review" && !isAutoListed(opp, now))) {
     return null;
   }
 
@@ -397,6 +445,8 @@ export async function submitPublicOpportunity(
     summary?: string | null;
     providerName: string;
     sourceUrl: string;
+    imageUrl?: string | null;
+    media?: OpportunityMediaItem[];
     deadline?: Date | null;
     rolling?: boolean;
     locale: "ar" | "ckb" | "kmr" | "en";
@@ -423,6 +473,8 @@ export async function submitPublicOpportunity(
       providerName: input.providerName.trim().slice(0, 200),
       sourceUrl: input.sourceUrl.trim(),
       applyUrl: input.sourceUrl.trim(),
+      imageUrl: input.imageUrl?.trim() || null,
+      media: input.media ?? [],
       deadline: input.deadline ?? null,
       deadlineStatus: input.deadline ? "estimated" : "unknown",
       rolling: input.rolling ?? false,

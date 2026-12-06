@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { pickText, type Locale } from "@/i18n/config";
+import type { OpportunityMediaItem } from "@/lib/media";
 import { AdminPhase23Panel } from "./AdminPhase23Panel";
+import { OpportunityCover } from "./OpportunityCover";
 
 interface I18nMap {
   ar?: string;
@@ -28,6 +30,8 @@ interface OppDto {
   providerName: string;
   sourceUrl: string;
   applyUrl?: string | null;
+  imageUrl?: string | null;
+  media?: OpportunityMediaItem[];
   deadline?: string | null;
   deadlineStatus: "confirmed" | "estimated" | "unknown";
   rolling: boolean;
@@ -35,6 +39,8 @@ interface OppDto {
   iraqiEligibility: "yes" | "no" | "unclear";
   needsReview: string[];
   hiddenAt?: string | null;
+  ingestScore?: number | null;
+  ingestSignals?: string[];
 }
 
 interface QueueItemDto {
@@ -89,6 +95,8 @@ interface EditableDraft {
   summaryEn: string;
   summaryAr: string;
   sourceUrl: string;
+  imageUrl: string;
+  media: OpportunityMediaItem[];
   deadline: string;
   deadlineStatus: "confirmed" | "estimated" | "unknown";
   rolling: boolean;
@@ -106,6 +114,8 @@ function toEditable(o: OppDto, rules: RuleDto[]): EditableDraft {
     summaryEn: o.summary?.en ?? "",
     summaryAr: o.summary?.ar ?? "",
     sourceUrl: o.sourceUrl,
+    imageUrl: o.imageUrl ?? "",
+    media: (o.media ?? []).map((m) => ({ ...m })),
     deadline: o.deadline ? o.deadline.slice(0, 10) : "",
     deadlineStatus: o.deadlineStatus,
     rolling: o.rolling,
@@ -208,6 +218,8 @@ export function AdminConsoleClient({ locale }: { locale: Locale }) {
         title,
         summary: Object.keys(summary).length ? summary : null,
         sourceUrl: editing.sourceUrl,
+        imageUrl: editing.imageUrl.trim() || null,
+        media: editing.media.filter((m) => m.url.trim().length > 0),
         deadline: editing.rolling ? null : editing.deadline || null,
         deadlineStatus: editing.deadlineStatus,
         rolling: editing.rolling,
@@ -488,6 +500,101 @@ export function AdminConsoleClient({ locale }: { locale: Locale }) {
             </label>
           </div>
 
+          {/* Opportunity Media & Gallery Editor */}
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-bg p-3.5">
+            <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto]">
+              <label className="flex flex-col gap-1 text-start text-xs">
+                <span className="font-semibold text-muted">{t("coverImageUrl")}</span>
+                <input
+                  type="url"
+                  value={editing.imageUrl}
+                  onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
+                  placeholder="https://.../cover.jpg"
+                  className="field min-h-10 text-sm"
+                />
+              </label>
+              <OpportunityCover
+                imageUrl={editing.imageUrl.trim() || null}
+                type="scholarship"
+                aspect="thumb"
+              />
+            </div>
+
+            <div className="flex items-center justify-between border-t border-border pt-2.5">
+              <strong className="text-xs">{t("mediaGalleryTitle")}</strong>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditing({
+                    ...editing,
+                    media: [...editing.media, { kind: "image", url: "" }],
+                  })
+                }
+                className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium"
+              >
+                + {t("addMedia")}
+              </button>
+            </div>
+            {editing.media.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {editing.media.map((m, idx) => (
+                  <div key={idx} className="flex flex-wrap items-center gap-2 text-xs">
+                    <select
+                      value={m.kind}
+                      onChange={(e) => {
+                        const next = [...editing.media];
+                        next[idx] = { ...m, kind: e.target.value as OpportunityMediaItem["kind"] };
+                        setEditing({ ...editing, media: next });
+                      }}
+                      className="min-h-9 rounded-lg border border-border bg-surface px-2"
+                    >
+                      <option value="image">image</option>
+                      <option value="poster">poster</option>
+                      <option value="video">video</option>
+                    </select>
+                    <input
+                      type="url"
+                      value={m.url}
+                      placeholder="https://..."
+                      onChange={(e) => {
+                        const next = [...editing.media];
+                        next[idx] = { ...m, url: e.target.value };
+                        setEditing({ ...editing, media: next });
+                      }}
+                      className="min-h-9 min-w-48 flex-1 rounded-lg border border-border bg-surface px-2.5"
+                    />
+                    <input
+                      type="text"
+                      value={m.caption?.en ?? ""}
+                      placeholder="Caption (en)"
+                      onChange={(e) => {
+                        const next = [...editing.media];
+                        next[idx] = {
+                          ...m,
+                          caption: e.target.value ? { ...m.caption, en: e.target.value } : undefined,
+                        };
+                        setEditing({ ...editing, media: next });
+                      }}
+                      className="min-h-9 w-36 rounded-lg border border-border bg-surface px-2.5"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditing({
+                          ...editing,
+                          media: editing.media.filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="min-h-9 rounded-lg border border-border px-2.5 text-muted"
+                    >
+                      {t("removeMedia")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Structured Eligibility Rules Builder */}
           <div className="rounded-lg border border-border bg-bg p-3">
             <div className="mb-2 flex items-center justify-between">
@@ -637,22 +744,29 @@ export function AdminConsoleClient({ locale }: { locale: Locale }) {
                 key={opportunity.id}
                 className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 text-start"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <strong>
-                      <bdi>{pickText(opportunity.title, locale)}</bdi>
-                    </strong>
-                    <p className="text-xs text-muted">
-                      {opportunity.providerName} · {opportunity.status} ·{" "}
-                      <a
-                        href={opportunity.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline"
-                      >
-                        {opportunity.sourceUrl}
-                      </a>
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <OpportunityCover
+                      imageUrl={opportunity.imageUrl}
+                      type={opportunity.type}
+                      aspect="thumb"
+                    />
+                    <div className="min-w-0">
+                      <strong>
+                        <bdi>{pickText(opportunity.title, locale)}</bdi>
+                      </strong>
+                      <p className="text-xs text-muted">
+                        {opportunity.providerName} · {opportunity.status} ·{" "}
+                        <a
+                          href={opportunity.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline"
+                        >
+                          {opportunity.sourceUrl}
+                        </a>
+                      </p>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -671,6 +785,27 @@ export function AdminConsoleClient({ locale }: { locale: Locale }) {
                     {t("publishBtn")} / Edit
                   </button>
                 </div>
+                {opportunity.ingestScore != null && (
+                  <p className="text-xs text-muted">
+                    <span
+                      className={`chip me-2 ${
+                        opportunity.ingestScore >= 60
+                          ? "bg-success-soft text-success"
+                          : opportunity.ingestScore >= 35
+                            ? "bg-warning-soft text-warning"
+                            : "bg-surface-2 text-muted"
+                      }`}
+                    >
+                      {t("relevanceScore", { score: opportunity.ingestScore })}
+                    </span>
+                    {t("iraqiEligibility")}: {opportunity.iraqiEligibility}
+                    {opportunity.deadline
+                      ? ` · ${opportunity.deadline.slice(0, 10)} (${opportunity.deadlineStatus})`
+                      : ""}
+                    {(opportunity.ingestSignals ?? []).length > 0 &&
+                      ` · ${(opportunity.ingestSignals ?? []).join(", ")}`}
+                  </p>
+                )}
                 {duplicateHints.length > 0 && (
                   <p className="text-xs font-medium text-muted">
                     ⚠️ {t("duplicateHint")}: {duplicateHints.map((d) => pickText(d.title, locale)).join(", ")}
@@ -695,14 +830,17 @@ export function AdminConsoleClient({ locale }: { locale: Locale }) {
               key={opportunity.id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-start"
             >
-              <div>
-                <strong>
-                  <bdi>{pickText(opportunity.title, locale)}</bdi>
-                </strong>
-                <p className="text-xs text-muted">
-                  {opportunity.providerName} · {ageDays}d {isStale ? "⚠️ stale" : ""}{" "}
-                  {opportunity.hiddenAt ? "· 🔒 hidden" : ""}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <OpportunityCover imageUrl={opportunity.imageUrl} type={opportunity.type} aspect="thumb" />
+                <div className="min-w-0">
+                  <strong>
+                    <bdi>{pickText(opportunity.title, locale)}</bdi>
+                  </strong>
+                  <p className="text-xs text-muted">
+                    {opportunity.providerName} · {ageDays}d {isStale ? "⚠️ stale" : ""}{" "}
+                    {opportunity.hiddenAt ? "· 🔒 hidden" : ""}
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button

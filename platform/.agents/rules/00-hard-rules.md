@@ -5,6 +5,7 @@
 - Never fabricate scholarships, deadlines, cut-offs, prices, or eligibility. If unknown, store `unclear`/null and show "unclear, check the official page".
 - Seed and demo data must be labeled `SAMPLE —` and use `example.org` links.
 - A listing is publishable only if: verifiable `sourceUrl`; deadline or `rolling`; `iraqiEligibility` set; reviewed by an editor (`verifiedBy`, `verifiedAt`).
+- Exception (founder decision, 2026-12-04): harvested items that pass the eligibility screen with `ingestScore >= AUTO_LIST_MIN_SCORE` are shown publicly while still `in_review`, always labelled "Not verified yet" with a warning on the detail page. They are never `published`, never sent in Telegram alerts or reminders, and leave the feed when their deadline passes, an editor rejects them, or they are reported 3 times. Logic: `isAutoListed` in `src/lib/opportunities/service.ts`.
 - Reject or flag listings that charge applicants an application/processing fee for a scholarship, promise guaranteed awards, claim "exclusive" access, use fake urgency, or ask for bank/card details up front. Programs with real costs must show `costToApplicant`.
 
 ## Matching

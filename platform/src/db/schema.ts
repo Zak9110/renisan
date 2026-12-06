@@ -22,6 +22,15 @@ import {
 // i18n text stored as { ar?: string, ckb?: string, kmr?: string, en?: string }
 export type I18nText = Partial<Record<"ar" | "ckb" | "kmr" | "en", string>>;
 
+/** Visual media attached to an opportunity (official photos, program posters, info-session videos). */
+export interface OpportunityMediaItem {
+  kind: "image" | "video" | "poster";
+  url: string;
+  thumbnailUrl?: string;
+  caption?: I18nText;
+  alt?: string;
+}
+
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 export const roleEnum = pgEnum("role", ["member", "helper", "editor", "admin"]);
@@ -207,6 +216,12 @@ export const opportunities = pgTable(
     providerName: varchar("provider_name", { length: 200 }).notNull(),
     sourceUrl: text("source_url").notNull(), // required: official or verifiable
     applyUrl: text("apply_url"),
+    // Visual media related to the opportunity: primary cover banner + optional gallery (photos/posters/videos).
+    imageUrl: text("image_url"),
+    media: jsonb("media")
+      .$type<OpportunityMediaItem[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     deadline: timestamp("deadline", { withTimezone: true }),
     deadlineStatus: deadlineStatusEnum("deadline_status").notNull().default("unknown"),
     rolling: boolean("rolling").notNull().default(false),
@@ -238,6 +253,12 @@ export const opportunities = pgTable(
     sponsorId: uuid("sponsor_id"), // FK added with the sponsors table in M8
     hiddenAt: timestamp("hidden_at", { withTimezone: true }), // set by 3-report auto-hide
     hiddenReason: varchar("hidden_reason", { length: 40 }),
+    // Set by the online harvester: relevance for Iraqi students (0-100) and why, to rank the editor queue.
+    ingestScore: integer("ingest_score"),
+    ingestSignals: text("ingest_signals")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     verifiedBy: uuid("verified_by").references(() => users.id),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),

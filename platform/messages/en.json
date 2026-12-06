@@ -48,6 +48,12 @@
     "quickNote": "Based on official past cutoffs. No sign-up needed.",
     "quickAverage": "Your average",
     "quickSubmit": "See my options",
+    "meterReach": "programmes had a cutoff of {average} or lower",
+    "meterIdle": "programmes in the official cutoff lists",
+    "meterHint": "Type your average. Each column is one point of average; gold bricks were within reach.",
+    "meterSource": "Official lists: {lists}",
+    "meterEmpty": "No published cutoffs for this stream yet.",
+    "meterChart": "Programmes by cutoff average, from {from} to {to}",
     "statsLabel": "Renisan in numbers",
     "statProgrammes": "University programmes",
     "statUniversities": "Universities & institutes",
@@ -104,14 +110,17 @@
     "ctaTitle": "Ready to plan your next step?",
     "ctaBody": "Create a free profile to get matched opportunities and deadline reminders.",
     "ctaPrimary": "Create a free profile",
-    "ctaSecondary": "Try the admissions checker"
+    "ctaSecondary": "Try the admissions checker",
+    "categoriesTitle": "Explore by category",
+    "categoriesSubtitle": "Jump straight into the type of opportunity that matches your goal.",
+    "heroVisualBadge": "Explainable match · Verified sources"
   },
   "LanguageSwitcher": {
     "label": "Language"
   },
   "Opportunities": {
-    "title": "Verified Opportunities",
-    "subtitle": "Filtered for Iraqi eligibility with explainable match verdicts.",
+    "title": "Opportunities",
+    "subtitle": "Scholarships and programmes screened for students from Iraq, with explainable match verdicts. Listings our team has checked are marked Verified.",
     "searchPlaceholder": "Search by title, provider, or field...",
     "eligibleAll": "Show all",
     "eligibleGo": "Eligible only (GO)",
@@ -179,7 +188,29 @@
     "addToCalendar": "Add deadline to calendar",
     "factType": "Type",
     "factLevels": "Study level",
-    "factCountries": "Where"
+    "factCountries": "Where",
+    "verificationLabel": "Verification",
+    "verifiedOnly": "Verified by our team",
+    "unverifiedOnly": "Not verified yet",
+    "verifiedBadge": "Verified",
+    "unverifiedBadge": "Not verified yet",
+    "unverifiedHint": "Collected automatically. Check the official site before applying.",
+    "unverifiedDetail": "We collected this listing automatically and screened it for students from Iraq, but our editors have not checked it yet. The deadline and eligibility shown are our best reading of the source. Confirm them on the official site before you apply.",
+    "viewSourceButton": "View source",
+    "viewGrid": "Grid view",
+    "viewList": "List view",
+    "mediaTitle": "Related media & visuals",
+    "mediaSubtitle": "Photos, posters, and info sessions connected to this opportunity.",
+    "mediaCount": "{count, plural, one {# item} other {# items}}",
+    "mediaKindPhoto": "Photo",
+    "mediaKindPoster": "Poster",
+    "mediaKindVideo": "Video",
+    "expandVisual": "View visual",
+    "openOriginalMedia": "Open original",
+    "closeLightbox": "Close viewer",
+    "playVideo": "Play video",
+    "prevMedia": "Previous item",
+    "nextMedia": "Next item"
   },
   "Admissions": {
     "title": "Iraq University Admissions Checker",
@@ -279,7 +310,11 @@
     "summaryLabel": "Short summary & Iraqi eligibility notes",
     "submitBtn": "Submit for editor review",
     "submittedMsg": "Submitted! An editor will verify the official source and Iraqi eligibility before publishing.",
-    "scamBlockedMsg": "This submission triggered safety red flags (fees, guarantees, or suspicious language) and was blocked."
+    "scamBlockedMsg": "This submission triggered safety red flags (fees, guarantees, or suspicious language) and was blocked.",
+    "imageUrlLabel": "Cover image or poster URL (optional)",
+    "mediaUrlLabel": "Related video or extra poster URL (optional)",
+    "mediaHint": "Optional link to an official program poster or YouTube/Vimeo info session.",
+    "previewTitle": "Live card preview"
   },
   "Admin": {
     "title": "Editor Review Console",
@@ -302,6 +337,7 @@
     "emptyQueue": "No items waiting for review.",
     "duplicateHint": "Possible duplicate of",
     "scamWarning": "Scam red-flag warning",
+    "relevanceScore": "Relevance {score}/100",
     "checklistOfficial": "Official provider domain verified",
     "checklistNoFee": "No applicant fee or upfront payment",
     "checklistNoGuarantee": "No guaranteed/exclusive claims",
@@ -327,7 +363,11 @@
     "importOppsTitle": "Bulk Import Opportunities as Drafts (CSV)",
     "importOppsHint": "Imported rows land as drafts and pass scam screening — never auto-published.",
     "previewCsv": "Preview CSV",
-    "confirmImport": "Confirm & Import"
+    "confirmImport": "Confirm & Import",
+    "coverImageUrl": "Cover Image URL",
+    "mediaGalleryTitle": "Related Media (Photos, Posters & Videos)",
+    "addMedia": "Add media item",
+    "removeMedia": "Remove"
   },
   "Account": {
     "title": "Account & Eligibility Profile",

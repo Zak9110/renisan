@@ -5,7 +5,14 @@ import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db-singleton";
 import { env } from "@/lib/env";
+import { parseVideoEmbed } from "@/lib/media";
 import { submitPublicOpportunity } from "@/lib/opportunities/service";
+
+const optionalHttpUrl = z
+  .url({ protocol: /^https?$/ })
+  .max(1000)
+  .optional()
+  .or(z.literal(""));
 
 const submitSchema = z.object({
   type: z.enum(["scholarship", "exchange", "fellowship", "internship", "competition", "training", "job"]),
@@ -13,6 +20,8 @@ const submitSchema = z.object({
   summary: z.string().trim().max(1000).optional(),
   providerName: z.string().trim().min(2).max(200),
   sourceUrl: z.url().refine((u) => /^https?:\/\//.test(u), "must be http(s)"),
+  imageUrl: optionalHttpUrl,
+  mediaUrl: optionalHttpUrl,
   deadline: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -38,6 +47,21 @@ export async function POST(req: NextRequest) {
 
   const user = await getCurrentSessionUser();
   const deadline = parsed.data.deadline ? new Date(`${parsed.data.deadline}T20:59:59Z`) : null;
+  const mediaUrl = parsed.data.mediaUrl?.trim() || "";
+  const media = mediaUrl
+    ? (() => {
+        const video = parseVideoEmbed(mediaUrl);
+        return [
+          video
+            ? {
+                kind: "video" as const,
+                url: mediaUrl,
+                ...(video.thumbnailUrl ? { thumbnailUrl: video.thumbnailUrl } : {}),
+              }
+            : { kind: "poster" as const, url: mediaUrl },
+        ];
+      })()
+    : [];
 
   const res = await submitPublicOpportunity(db, {
     type: parsed.data.type,
@@ -45,6 +69,8 @@ export async function POST(req: NextRequest) {
     summary: parsed.data.summary,
     providerName: parsed.data.providerName,
     sourceUrl: parsed.data.sourceUrl,
+    imageUrl: parsed.data.imageUrl?.trim() || null,
+    media,
     deadline,
     rolling: parsed.data.rolling ?? false,
     locale: parsed.data.locale,

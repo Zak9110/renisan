@@ -1,9 +1,13 @@
 // ============================================
 // Renisan Platform — Daily 24-Hour Automated Ingestion Engine
 // 1. Runs automatic expiry sweep for confirmed passed deadlines.
-// 2. Harvests free official RSS sources (ReliefWeb Iraq, U.S. Embassy Iraq).
+// 2. Harvests official RSS sources (ReliefWeb Iraq, U.S. Embassy Iraq, GOV.UK Iraq) and
+//    scholarship aggregators (tier "lead": must be confirmed on the official site).
 // 3. Screens every candidate through scam red-flag rules (docs/SAFEGUARDING-TRUST.md).
-// 4. Deduplicates against existing opportunities and inserts new leads as
+// 4. Reads the full post (feed content or the page itself) and classifies it for our audience
+//    (lib/ingestion/classify.ts): drops items closed to Iraqi students, expired or round-ups, and
+//    pre-fills eligibility, deadline, levels, funding and host country for the editor.
+// 5. Deduplicates against existing opportunities and inserts new leads as
 //    status = "in_review" (NEVER auto-published without editor verification).
 // ============================================
 
@@ -12,6 +16,21 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { ingestionRuns, ingestionSources, opportunities } from "@/db/schema";
 import { expirePassedOpportunitiesDetailed } from "@/lib/opportunities/service";
+import {
+  extractMediaFromHtmlPage,
+  extractMediaFromRssBlock,
+  mergeExtractedMedia,
+  normalizeExtractedImageUrl,
+  type OpportunityMediaItem,
+} from "@/lib/media";
+import {
+  classifyOpportunity,
+  extractArticleHtml,
+  extractOfficialLink,
+  htmlToText,
+  isRoundup,
+  trimTail,
+} from "./classify";
 
 export interface RawFeedItem {
   title: string;
@@ -19,6 +38,10 @@ export interface RawFeedItem {
   summary: string;
   providerName: string;
   publishedAt?: string;
+  /** Full post HTML when the feed carries it (RSS content:encoded / Atom content). */
+  contentHtml?: string;
+  imageUrl?: string | null;
+  media?: OpportunityMediaItem[];
 }
 
 export interface ScamCheckResult {
@@ -64,11 +87,26 @@ function decodeXml(raw: string): string {
       .replace(/&gt;/g, ">")
       .replace(/&quot;/g, '"')
       .replace(/&#39;|&apos;/g, "'")
+      .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
       // Feeds often entity-escape their HTML (&lt;div&gt;), so strip tags again after decoding
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim()
   );
+}
+
+function rawTag(block: string, tag: string): string {
+  const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i").exec(block);
+  const raw = (m?.[1] ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  // Atom/RSS often entity-escape the HTML body
+  return /&lt;\w/.test(raw)
+    ? raw
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, "&")
+    : raw;
 }
 
 function tagText(block: string, tag: string): string {
@@ -87,8 +125,20 @@ export function parseRssXml(xml: string, fallbackProvider: string): RawFeedItem[
     const url = tagText(b, "link") || tagText(b, "guid");
     const summary = tagText(b, "description").slice(0, 400);
     const publishedAt = tagText(b, "pubDate") || undefined;
+    const contentHtml = rawTag(b, "content:encoded") || undefined;
     if (title && /^https?:\/\//.test(url)) {
-      out.push({ title, url, summary, providerName: fallbackProvider, publishedAt });
+      const descHtml = rawTag(b, "description");
+      const extracted = extractMediaFromRssBlock(b, url, `${contentHtml ?? ""}\n${descHtml}`);
+      out.push({
+        title,
+        url,
+        summary,
+        providerName: fallbackProvider,
+        publishedAt,
+        contentHtml,
+        imageUrl: extracted.imageUrl,
+        media: extracted.media,
+      });
     }
   }
   for (const b of atom) {
@@ -97,8 +147,20 @@ export function parseRssXml(xml: string, fallbackProvider: string): RawFeedItem[
     const url = decodeXml(hrefMatch?.[1] ?? "") || tagText(b, "id");
     const summary = (tagText(b, "summary") || tagText(b, "content")).slice(0, 400);
     const publishedAt = tagText(b, "published") || tagText(b, "updated") || undefined;
+    const contentHtml = rawTag(b, "content") || undefined;
     if (title && /^https?:\/\//.test(url)) {
-      out.push({ title, url, summary, providerName: fallbackProvider, publishedAt });
+      const sumHtml = rawTag(b, "summary");
+      const extracted = extractMediaFromRssBlock(b, url, `${contentHtml ?? ""}\n${sumHtml}`);
+      out.push({
+        title,
+        url,
+        summary,
+        providerName: fallbackProvider,
+        publishedAt,
+        contentHtml,
+        imageUrl: extracted.imageUrl,
+        media: extracted.media,
+      });
     }
   }
   return out;
@@ -117,14 +179,26 @@ export function parseReliefWebJson(payload: unknown): RawFeedItem[] {
     const body = typeof f.body === "string" ? decodeXml(f.body).slice(0, 400) : "";
     const sources = Array.isArray(f.source) ? (f.source as { name?: string }[]) : [];
     const providerName = sources[0]?.name || "ReliefWeb Iraq";
+    const headlineImage = (f.headline as { image?: { url?: string } } | undefined)?.image?.url;
+    const imageUrl = normalizeExtractedImageUrl(headlineImage, url);
     if (title && /^https?:\/\//.test(url)) {
-      out.push({ title, url, summary: body, providerName });
+      out.push({ title, url, summary: body, providerName, imageUrl, media: [] });
     }
   }
   return out;
 }
 
-const DEFAULT_SOURCES = [
+interface DefaultSource {
+  slug: string;
+  name: string;
+  kind: string;
+  tier: "official" | "lead";
+  url: string;
+  /** Everything this source publishes is aimed at people in Iraq. */
+  iraqFocused: boolean;
+}
+
+const DEFAULT_SOURCES: DefaultSource[] = [
   {
     // The ReliefWeb API (api.reliefweb.int/v2) now returns 403 unless the appname is pre-approved by
     // ReliefWeb, so we use the public RSS feed filtered to Iraq (country C122) instead.
@@ -133,6 +207,7 @@ const DEFAULT_SOURCES = [
     kind: "rss",
     tier: "official",
     url: "https://reliefweb.int/training/rss.xml?advanced-search=%28C122%29",
+    iraqFocused: true,
   },
   {
     slug: "us-embassy-iraq-rss",
@@ -140,11 +215,74 @@ const DEFAULT_SOURCES = [
     kind: "rss",
     tier: "official",
     url: "https://iq.usembassy.gov/feed/",
+    iraqFocused: true,
+  },
+  {
+    // UK government news for Iraq (Chevening and other UK-funded calls are announced here).
+    slug: "govuk-iraq-news",
+    name: "GOV.UK: UK and Iraq",
+    kind: "rss",
+    tier: "official",
+    url: "https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=iraq",
+    iraqFocused: true,
+  },
+  // Aggregators (tier "lead"): broad international calls. Each item is screened for Iraqi
+  // eligibility and the editor must confirm it on the official site before publishing.
+  {
+    slug: "scholars4dev",
+    name: "Scholars4Dev",
+    kind: "rss",
+    tier: "lead",
+    url: "https://www.scholars4dev.com/feed/",
+    iraqFocused: false,
+  },
+  {
+    slug: "opportunities-circle",
+    name: "Opportunities Circle",
+    kind: "rss",
+    tier: "lead",
+    url: "https://opportunitiescircle.com/feed/",
+    iraqFocused: false,
+  },
+  {
+    slug: "opportunities-corners",
+    name: "Opportunities Corners",
+    kind: "rss",
+    tier: "lead",
+    url: "https://opportunitiescorners.com/feed/",
+    iraqFocused: false,
+  },
+  {
+    slug: "opportunity-desk",
+    name: "Opportunity Desk",
+    kind: "rss",
+    tier: "lead",
+    url: "https://opportunitydesk.org/feed/",
+    iraqFocused: false,
+  },
+  {
+    slug: "scholarship-roar",
+    name: "Scholarship Roar",
+    kind: "rss",
+    tier: "lead",
+    url: "https://scholarshiproar.com/feed/",
+    iraqFocused: false,
+  },
+  {
+    slug: "mladiinfo",
+    name: "Mladiinfo",
+    kind: "rss",
+    tier: "lead",
+    url: "https://www.mladiinfo.eu/feed/",
+    iraqFocused: false,
   },
 ];
 
+/** Page fetches per source per run, for items whose feed does not carry the full text. */
+const MAX_PAGE_FETCHES_PER_SOURCE = 15;
+
 const OPP_SIGNAL =
-  /\b(scholarship|fellowship|exchange|grant|training|fulbright|chevening|erasmus|daad|ugrad|iylep|internship)\b/i;
+  /\b(scholarships?|fellowships?|exchange|grants?|training|fulbright|chevening|erasmus|daad|ugrad|iylep|internships?|studentships?|summer school|bootcamp|competition|award|prize|call for (applications|participants)|programme|program|masters?|phd|bursary|bursaries)\b/i;
 
 export type SourceFetcher = (url: string) => Promise<{ ok: boolean; text: string; status: number }>;
 
@@ -226,6 +364,30 @@ const defaultFetcher: SourceFetcher = async (url) => {
   return first;
 };
 
+const GENERIC_TITLE_WORDS = new Set(
+  "a an the and or of for in at to on with by from university universities scholarship scholarships fellowship fellowships program programme programs programmes study studies international students student fully funded funding partial award awards grant grants call open applications".split(
+    " ",
+  ),
+);
+
+function titleTokens(title: string): Set<string> {
+  return new Set(
+    title
+      .toLowerCase()
+      .replace(/\b20\d{2}(-\d{2,4})?\b/g, " ")
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w.length > 1 && !GENERIC_TITLE_WORDS.has(w) && !w.startsWith("sample")),
+  );
+}
+
+/** Jaccard similarity of distinctive title words. */
+function titleSimilarity(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let inter = 0;
+  for (const w of a) if (b.has(w)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
 export interface DailyIngestionSummary {
   expiredCount: number;
   expiredIds: string[];
@@ -233,6 +395,8 @@ export interface DailyIngestionSummary {
   itemsFetched: number;
   candidatesQueued: number;
   scamBlocked: number;
+  /** Items dropped as not relevant for Iraqi students (closed to Iraqis, expired, round-ups…), by reason. */
+  filteredOut: Record<string, number>;
   errors: string[];
 }
 
@@ -251,7 +415,7 @@ export async function runDailyIngestion(
   for (const s of DEFAULT_SOURCES) {
     await db
       .insert(ingestionSources)
-      .values(s)
+      .values({ slug: s.slug, name: s.name, kind: s.kind, tier: s.tier, url: s.url })
       .onConflictDoUpdate({
         target: ingestionSources.slug,
         set: { name: s.name, kind: s.kind, tier: s.tier, url: s.url },
@@ -260,13 +424,19 @@ export async function runDailyIngestion(
 
   const activeSources = await db.select().from(ingestionSources).where(eq(ingestionSources.enabled, true));
 
-  const existingOpps = await db.select({ sourceUrl: opportunities.sourceUrl }).from(opportunities);
+  const existingOpps = await db
+    .select({ sourceUrl: opportunities.sourceUrl, title: opportunities.title })
+    .from(opportunities);
   const knownUrls = new Set(existingOpps.map((o) => o.sourceUrl.replace(/\/+$/, "").toLowerCase()));
+  // Different aggregators post the same call under different URLs: flag near-identical titles.
+  const knownTitles = existingOpps.map((o) => titleTokens(o.title.en ?? ""));
 
   let itemsFetched = 0;
   let candidatesQueued = 0;
   let scamBlocked = 0;
+  const filteredOut: Record<string, number> = {};
   const errors: string[] = [];
+  const iraqFocusedSlugs = new Set(DEFAULT_SOURCES.filter((d) => d.iraqFocused).map((d) => d.slug));
 
   for (const src of activeSources) {
     const startedAt = new Date();
@@ -297,32 +467,97 @@ export async function runDailyIngestion(
       itemsFetched += rawItems.length;
       let queuedForSource = 0;
 
-      for (const item of rawItems) {
-        const text = `${item.title} ${item.summary}`;
-        if (!OPP_SIGNAL.test(text)) continue;
+      let pageFetches = 0;
+      const official = src.tier === "official";
+      const iraqFocused = iraqFocusedSlugs.has(src.slug);
 
-        const scam = checkScamRedFlags(text);
-        if (scam.flagged) {
-          scamBlocked++;
+      for (const item of rawItems) {
+        const headline = `${item.title} ${item.summary}`;
+        if (!OPP_SIGNAL.test(headline)) continue;
+        if (isRoundup(item.title)) {
+          filteredOut.roundup_post = (filteredOut.roundup_post ?? 0) + 1;
           continue;
         }
 
         const normUrl = item.url.replace(/\/+$/, "").toLowerCase();
         if (knownUrls.has(normUrl)) continue;
+
+        // Full text: the feed's own content, else the page itself (aggregators only; official feeds
+        // already carry what we need and their pages are heavy).
+        let html = item.contentHtml ?? "";
+        let fetchedPageHtml = "";
+        if (htmlToText(html).length < 600 && !official && pageFetches < MAX_PAGE_FETCHES_PER_SOURCE) {
+          pageFetches++;
+          try {
+            const page = await fetcher(item.url);
+            if (page.ok) {
+              fetchedPageHtml = page.text;
+              html = extractArticleHtml(page.text) || html;
+            }
+          } catch {
+            // keep whatever the feed gave us
+          }
+        }
+        const rssMedia = { imageUrl: item.imageUrl ?? null, media: item.media ?? [] };
+        const pageMedia = fetchedPageHtml
+          ? extractMediaFromHtmlPage(fetchedPageHtml, html, item.url)
+          : { imageUrl: null, media: [] };
+        const finalMedia = mergeExtractedMedia(pageMedia, rssMedia);
+        const body = trimTail(htmlToText(html)).slice(0, 20_000);
+
+        const scam = checkScamRedFlags(`${headline} ${body}`);
+        if (scam.flagged) {
+          scamBlocked++;
+          continue;
+        }
+
+        const c = classifyOpportunity({
+          title: item.title,
+          summary: item.summary,
+          body,
+          iraqFocusedSource: iraqFocused,
+          officialSource: official,
+          now,
+        });
+        if (!c.keep) {
+          const reason = c.dropReason ?? "dropped";
+          filteredOut[reason] = (filteredOut[reason] ?? 0) + 1;
+          continue;
+        }
         knownUrls.add(normUrl);
 
+        const officialLink = official ? null : extractOfficialLink(html, item.url);
+        const tokens = titleTokens(item.title);
+        const possibleDuplicate = knownTitles.some((k) => titleSimilarity(k, tokens) >= 0.65);
+        knownTitles.push(tokens);
+        const signals = [
+          ...c.signals,
+          ...(officialLink ? ["official_link_found"] : []),
+          ...(possibleDuplicate ? ["possible_duplicate"] : []),
+        ];
+        const score = possibleDuplicate ? Math.max(0, c.score - 10) : c.score;
+
         // Hard rule: never auto-publish scraped items — always queue as in_review for editor verification.
+        // Inferred values are suggestions: the deadline stays "estimated" until an editor confirms it.
         await db.insert(opportunities).values({
-          type: src.kind === "reliefweb_api" || src.slug.startsWith("reliefweb") ? "training" : "scholarship",
+          type: src.kind === "reliefweb_api" || src.slug.startsWith("reliefweb") ? "training" : c.type,
           title: { en: item.title },
           summary: item.summary ? { en: item.summary } : null,
           providerName: item.providerName.slice(0, 200),
           sourceUrl: item.url,
-          applyUrl: item.url,
-          deadlineStatus: "unknown",
+          applyUrl: officialLink ?? item.url,
+          imageUrl: finalMedia.imageUrl,
+          media: finalMedia.media,
+          deadline: c.deadline,
+          deadlineStatus: c.deadline ? "estimated" : "unknown",
           rolling: false,
           status: "in_review",
-          iraqiEligibility: "unclear",
+          iraqiEligibility: c.iraqiEligibility,
+          levels: c.levels,
+          countries: c.countries,
+          fundingType: c.fundingType,
+          ingestScore: score,
+          ingestSignals: signals,
           needsReview: ["ar", "ckb", "kmr"],
         });
         queuedForSource++;
@@ -363,6 +598,7 @@ export async function runDailyIngestion(
     itemsFetched,
     candidatesQueued,
     scamBlocked,
+    filteredOut,
     errors,
   };
 }

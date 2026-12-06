@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
-/** Top band for inner pages: icon tile, title, subtitle and optional actions. */
+/** Header band for inner pages: a quiet wash, display title, and a glazed-brick frieze at its foot. */
 export function PageHeader({
   icon: Icon,
   eyebrow,
@@ -18,22 +18,23 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <section className="hero-glow relative overflow-hidden border-b border-border">
-      <div className="dot-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 sm:py-10">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="hero-glow relative border-b border-border">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-9 pt-10 sm:pb-11 sm:pt-12">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-start gap-4">
             {Icon && (
-              <span className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white shadow-card sm:flex">
+              <span className="icon-3d hidden size-12 shrink-0 sm:flex">
                 <Icon className="size-6" aria-hidden="true" />
               </span>
             )}
             <div className="flex flex-col gap-1.5">
-              {eyebrow && (
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>
+              {eyebrow && <p className="text-sm font-semibold text-accent">{eyebrow}</p>}
+              <h1 className="text-start text-3xl font-extrabold sm:text-4xl">{title}</h1>
+              {subtitle && (
+                <p className="max-w-2xl text-start text-sm leading-relaxed text-muted sm:text-base">
+                  {subtitle}
+                </p>
               )}
-              <h1 className="text-start text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-              {subtitle && <p className="max-w-2xl text-start text-sm text-muted sm:text-base">{subtitle}</p>}
             </div>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

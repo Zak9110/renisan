@@ -117,4 +117,70 @@ describe("daily 24h ingestion engine", () => {
     const runs = await db.select().from(ingestionRuns);
     expect(runs.length).toBeGreaterThanOrEqual(2);
   });
+  it("screens aggregator leads for Iraqi eligibility and pre-fills fields from the full post", async () => {
+    const now = new Date("2026-12-04T09:00:00Z");
+    const feed = `<rss><channel>
+      <item><title>SAMPLE — Global Leaders Fellowship 2027 in Germany</title><link>https://example.org/agg/global-leaders</link>
+        <media:content url="https://cdn.example.org/global-leaders-cover.jpg" medium="image" />
+        <description>Fellowship for young leaders</description>
+        <content:encoded><![CDATA[<p>The fellowship is open to applicants from all countries. Fully funded.</p>
+          <p>Eligible: Master's students.</p><p>Deadline: March 15, 2027</p>
+          <p><a href="https://fellowship.example.net/apply">Official Website</a></p>
+          <p><iframe src="https://www.youtube.com/embed/abcDEF12345"></iframe></p>
+          <p>${"More details about the programme. ".repeat(20)}</p>]]></content:encoded></item>
+      <item><title>SAMPLE — Southern Africa Scholarship 2027</title><link>https://example.org/agg/southern-africa</link>
+        <description>Scholarship for Southern Africans</description>
+        <content:encoded><![CDATA[<p>This scholarship is for Southern Africans only. Deadline: 1 April 2027. ${"Details. ".repeat(80)}</p>]]></content:encoded></item>
+      <item><title>SAMPLE — Baghdad Young Scientists Scholarship 2027</title><link>https://example.org/agg/iraq-youth</link>
+        <description>Short teaser only</description></item>
+    </channel></rss>`;
+    const fetched: string[] = [];
+    const mockFetch: SourceFetcher = async (url) => {
+      fetched.push(url);
+      if (url === "https://www.scholars4dev.com/feed/") return { ok: true, status: 200, text: feed };
+      if (url === "https://example.org/agg/iraq-youth") {
+        return {
+          ok: true,
+          status: 200,
+          text: `<html><body><aside>Other: scholarship for US citizens only</aside><article><p>Open to Iraqi students
+            finishing high school. Partial funding. Application deadline: 10 February 2027.</p></article></body></html>`,
+        };
+      }
+      return { ok: true, status: 200, text: "<rss><channel></channel></rss>" };
+    };
+
+    const summary = await runDailyIngestion(db, mockFetch, now);
+    expect(summary.filteredOut.restricted_to_other_nationalities).toBe(1);
+
+    const rows = await db.select().from(opportunities).where(eq(opportunities.status, "in_review"));
+    const global = rows.find((o) => o.sourceUrl === "https://example.org/agg/global-leaders");
+    expect(global).toMatchObject({
+      type: "fellowship",
+      iraqiEligibility: "yes",
+      deadlineStatus: "estimated",
+      fundingType: "full",
+      countries: ["DE"],
+      applyUrl: "https://fellowship.example.net/apply",
+      imageUrl: "https://cdn.example.org/global-leaders-cover.jpg",
+    });
+    expect(global?.media).toEqual([
+      {
+        kind: "video",
+        url: "https://www.youtube.com/embed/abcDEF12345",
+        thumbnailUrl: "https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg",
+      },
+    ]);
+    expect(global?.deadline?.toISOString()).toBe("2027-03-15T20:59:59.000Z");
+    expect(global?.levels).toContain("graduate");
+    expect(global?.ingestSignals).toContain("lead_source_confirm_official");
+
+    expect(rows.find((o) => o.sourceUrl === "https://example.org/agg/southern-africa")).toBeUndefined();
+
+    // Feed had only a teaser, so the page was fetched; the sidebar outside <article> is ignored.
+    expect(fetched).toContain("https://example.org/agg/iraq-youth");
+    const iraq = rows.find((o) => o.sourceUrl === "https://example.org/agg/iraq-youth");
+    expect(iraq).toMatchObject({ iraqiEligibility: "yes", fundingType: "partial" });
+    expect(iraq?.levels).toContain("grade12");
+    expect(iraq?.ingestScore ?? 0).toBeGreaterThan(global?.ingestScore ?? 100);
+  });
 });

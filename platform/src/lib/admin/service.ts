@@ -14,6 +14,7 @@ import {
   opportunities,
   opportunityReports,
   type I18nText,
+  type OpportunityMediaItem,
 } from "@/db/schema";
 import { checkScamRedFlags } from "@/lib/ingestion/daily";
 
@@ -74,6 +75,8 @@ export interface EditorOpportunityPatch {
   providerName?: string;
   sourceUrl?: string;
   applyUrl?: string | null;
+  imageUrl?: string | null;
+  media?: OpportunityMediaItem[];
   deadline?: Date | null;
   deadlineStatus?: "confirmed" | "estimated" | "unknown";
   rolling?: boolean;
@@ -103,7 +106,13 @@ export async function getEditorDashboard(db: Db, actorRole: EditorRole, now: Dat
   }
 
   const published = allOpps.filter((o) => o.status === "published");
-  const queueRaw = allOpps.filter((o) => o.status === "in_review" || o.status === "draft");
+  // Most relevant harvested items first (ingestScore), then newest. Manual items have no score.
+  const queueRaw = allOpps
+    .filter((o) => o.status === "in_review" || o.status === "draft")
+    .sort(
+      (a, b) =>
+        (b.ingestScore ?? -1) - (a.ingestScore ?? -1) || b.createdAt.getTime() - a.createdAt.getTime(),
+    );
 
   // Duplicate hints: same URL or high title similarity against published listings (F7)
   const queue = queueRaw.map((item) => {
@@ -243,6 +252,8 @@ export async function reviewOpportunity(
     ...(patch.providerName !== undefined ? { providerName: patch.providerName.trim().slice(0, 200) } : {}),
     ...(patch.sourceUrl !== undefined ? { sourceUrl: nextSourceUrl } : {}),
     ...(patch.applyUrl !== undefined ? { applyUrl: patch.applyUrl } : {}),
+    ...(patch.imageUrl !== undefined ? { imageUrl: patch.imageUrl ? patch.imageUrl.trim() : null } : {}),
+    ...(patch.media !== undefined ? { media: patch.media } : {}),
     ...(patch.deadline !== undefined ? { deadline: patch.deadline } : {}),
     ...(patch.deadlineStatus !== undefined ? { deadlineStatus: patch.deadlineStatus } : {}),
     ...(patch.rolling !== undefined ? { rolling: patch.rolling } : {}),

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { pickText, type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
+import { OpportunityCover } from "./OpportunityCover";
+import { formatDate, formatMonthYear } from "@/lib/dates";
 
 interface CustomListDto {
   id: string;
@@ -11,8 +13,10 @@ interface CustomListDto {
   items: {
     opportunity: {
       id: string;
+      type?: string;
       title: Record<string, string | undefined>;
       providerName: string;
+      imageUrl?: string | null;
     };
   }[];
 }
@@ -24,8 +28,10 @@ interface ChecklistEntry {
 
 interface DeadlineDto {
   opportunityId: string;
+  type?: string;
   title: Record<string, string | undefined>;
   providerName: string;
+  imageUrl?: string | null;
   applyUrl: string | null;
   sourceUrl: string;
   state: "saved" | "applied" | "got_it" | "rejected" | "dismissed";
@@ -39,6 +45,7 @@ interface DeadlineDto {
 
 export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
   const t = useTranslations("Lists");
+  const tc = useTranslations("Common");
   const [unauth, setUnauth] = useState(false);
   const [lists, setLists] = useState<CustomListDto[]>([]);
   const [deadlines, setDeadlines] = useState<DeadlineDto[]>([]);
@@ -182,31 +189,23 @@ export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
   }, [calMonth, deadlines]);
 
   if (unauth) {
-    return (
-      <div className="rounded-xl border border-border bg-surface p-6 text-start text-sm text-muted">
-        {t("signInPrompt")}
-      </div>
-    );
+    return <div className="card-3d p-6 text-start text-sm text-muted">{t("signInPrompt")}</div>;
   }
 
-  const monthHeading = new Intl.DateTimeFormat(locale, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(calMonth.year, calMonth.month, 1)));
+  const monthHeading = formatMonthYear(new Date(Date.UTC(calMonth.year, calMonth.month, 1)), locale);
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <form onSubmit={handleCreateList} className="mb-4 flex flex-wrap gap-2">
+      <section className="card-3d p-6">
+        <form onSubmit={handleCreateList} className="mb-4 flex flex-wrap gap-2.5">
           <input
             type="text"
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             placeholder={t("newListPlaceholder")}
-            className="min-h-11 flex-1 rounded-lg border border-border bg-bg px-3 text-sm"
+            className="field flex-1 text-sm"
           />
-          <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-white">
+          <button type="submit" className="btn btn-primary">
             {t("createList")}
           </button>
         </form>
@@ -216,7 +215,7 @@ export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
         ) : (
           <div className="flex flex-col gap-3">
             {lists.map((list) => (
-              <div key={list.id} className="rounded-lg border border-border bg-bg p-4">
+              <div key={list.id} className="rounded-2xl border border-border bg-bg p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-start">
                     <strong>{list.name}</strong>
@@ -225,25 +224,33 @@ export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
                   <button
                     type="button"
                     onClick={() => void handleDeleteList(list.id)}
-                    className="min-h-11 rounded-md border border-border px-3 text-xs"
+                    className="btn btn-secondary min-h-9 px-3 text-xs"
                   >
                     {t("deleteList")}
                   </button>
                 </div>
                 {list.items.length > 0 && (
-                  <ul className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+                  <ul className="mt-3 flex flex-col gap-2.5 border-t border-border pt-3">
                     {list.items.map(({ opportunity }) => (
-                      <li key={opportunity.id} className="flex items-center justify-between gap-2 text-sm">
-                        <Link
-                          href={`/opportunities/${opportunity.id}`}
-                          className="text-start hover:text-accent hover:underline"
-                        >
-                          <bdi>{pickText(opportunity.title, locale)}</bdi>
-                        </Link>
+                      <li key={opportunity.id} className="flex items-center justify-between gap-3 text-sm">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <OpportunityCover
+                            imageUrl={opportunity.imageUrl}
+                            type={opportunity.type ?? "scholarship"}
+                            aspect="thumb"
+                            className="size-11"
+                          />
+                          <Link
+                            href={`/opportunities/${opportunity.id}`}
+                            className="truncate text-start font-medium hover:text-accent hover:underline"
+                          >
+                            <bdi>{pickText(opportunity.title, locale)}</bdi>
+                          </Link>
+                        </div>
                         <button
                           type="button"
                           onClick={() => void handleRemoveFromList(list.id, opportunity.id)}
-                          className="rounded-md border border-border px-2 py-1 text-xs text-muted"
+                          className="btn btn-ghost min-h-8 px-2 text-xs text-muted"
                         >
                           {t("removeItem")}
                         </button>
@@ -257,7 +264,7 @@ export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
         )}
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-5">
+      <section className="card-3d p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-start text-lg font-bold">{t("deadlinesTitle")}</h2>
           <div className="flex flex-wrap gap-2">
@@ -348,26 +355,31 @@ export function ListsAndDeadlinesClient({ locale }: { locale: Locale }) {
             {deadlines.map((d) => (
               <div
                 key={d.opportunityId}
-                className="flex flex-col gap-3 rounded-lg border border-border bg-bg p-4"
+                className="flex flex-col gap-3 rounded-2xl border border-border bg-bg p-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-start">
-                    <Link
-                      href={`/opportunities/${d.opportunityId}`}
-                      className="font-bold hover:text-accent hover:underline"
-                    >
-                      <bdi>{pickText(d.title, locale)}</bdi>
-                    </Link>
-                    <p className="text-xs text-muted">{d.providerName}</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <OpportunityCover
+                      imageUrl={d.imageUrl}
+                      type={d.type ?? "scholarship"}
+                      aspect="thumb"
+                      className="size-12"
+                    />
+                    <div className="min-w-0 text-start">
+                      <Link
+                        href={`/opportunities/${d.opportunityId}`}
+                        className="font-bold hover:text-accent hover:underline"
+                      >
+                        <bdi>{pickText(d.title, locale)}</bdi>
+                      </Link>
+                      <p className="text-xs text-muted">{d.providerName}</p>
+                    </div>
                   </div>
                   <span className="rounded-full border border-border px-3 py-1 text-xs font-medium">
-                    {d.deadline
-                      ? new Intl.DateTimeFormat(locale, {
-                          dateStyle: "medium",
-                          timeZone: "Asia/Baghdad",
-                        }).format(new Date(d.deadline))
-                      : "Rolling"}
-                    {d.daysLeft != null && d.daysLeft >= 0 ? ` (${d.daysLeft}d)` : ""}
+                    {d.deadline ? formatDate(d.deadline, locale) : tc("rolling")}
+                    {d.daysLeft != null && d.daysLeft >= 0
+                      ? ` · ${d.daysLeft === 0 ? tc("closesToday") : tc("daysLeft", { count: d.daysLeft })}`
+                      : ""}
                   </span>
                 </div>
 

@@ -43,10 +43,7 @@ export function SponsoredBanner({ locale, slot }: { locale: Locale; slot: string
   if (items.length === 0) return null;
 
   return (
-    <aside
-      aria-label={t("badge")}
-      className="flex flex-col gap-3 rounded-xl border border-dashed border-border bg-surface p-4 text-start"
-    >
+    <aside aria-label={t("badge")} className="card flex flex-col gap-3 border-dashed p-5 text-start">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span className="rounded-full border border-border bg-bg px-2.5 py-0.5 font-semibold text-text">
           {t("badge")}

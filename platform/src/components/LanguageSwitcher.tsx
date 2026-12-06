@@ -50,7 +50,7 @@ export function LanguageMenu({ current }: { current: string }) {
         </span>
         <ChevronDown className="size-4 text-muted" aria-hidden="true" />
       </summary>
-      <ul className="card absolute end-0 z-50 mt-2 w-52 p-1.5 shadow-pop" role="list">
+      <ul className="card absolute end-0 z-50 mt-2 w-52 p-1.5 text-text shadow-pop" role="list">
         {locales.map((l) => (
           <li key={l}>
             <Link

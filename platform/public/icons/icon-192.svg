@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="Renisan">
-  <rect width="192" height="192" rx="36" fill="#0f6b5c" />
-  <path d="M96 42L152 70L96 98L40 70L96 42Z" fill="#fbfaf7" />
-  <path d="M58 84V118C58 130 75 140 96 140C117 140 134 130 134 118V84L96 103L58 84Z" fill="#d9f2ec" />
-  <rect x="144" y="74" width="8" height="44" rx="4" fill="#fbfaf7" />
+  <rect width="192" height="192" rx="36" fill="#2142b5" />
+  <g fill="#edb43a">
+    <rect x="30" y="150" width="40" height="12" rx="2.5" />
+    <rect x="76" y="150" width="40" height="12" rx="2.5" />
+    <rect x="122" y="150" width="40" height="12" rx="2.5" />
+  </g>
+  <path d="M96 36L156 66L96 96L36 66L96 36Z" fill="#ffffff" />
+  <path d="M58 82V112C58 124 75 134 96 134C117 134 134 124 134 112V82L96 101L58 82Z" fill="#dfe7ff" />
+  <rect x="147" y="69" width="8" height="40" rx="4" fill="#edb43a" />
+  <circle cx="151" cy="114" r="7" fill="#edb43a" />
 </svg>

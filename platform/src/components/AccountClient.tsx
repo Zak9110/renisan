@@ -261,23 +261,19 @@ export function AccountClient({ locale }: { locale: string }) {
 
   if (!user) {
     return (
-      <div className="rounded-xl border border-border bg-surface p-6">
+      <div className="card-3d p-6">
         <div className="mb-4 flex gap-2">
           <button
             type="button"
             onClick={() => setChannel("email")}
-            className={`min-h-11 rounded-lg border px-4 text-sm font-medium ${
-              channel === "email" ? "border-accent bg-accent text-white" : "border-border bg-bg"
-            }`}
+            className={`btn flex-1 ${channel === "email" ? "btn-primary" : "btn-secondary"}`}
           >
             {t("channelEmail")}
           </button>
           <button
             type="button"
             onClick={() => setChannel("sms")}
-            className={`min-h-11 rounded-lg border px-4 text-sm font-medium ${
-              channel === "sms" ? "border-accent bg-accent text-white" : "border-border bg-bg"
-            }`}
+            className={`btn flex-1 ${channel === "sms" ? "btn-primary" : "btn-secondary"}`}
           >
             {t("channelSms")}
           </button>
@@ -291,12 +287,9 @@ export function AccountClient({ locale }: { locale: string }) {
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               placeholder={t("targetPlaceholder")}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3 text-sm"
+              className="field text-sm"
             />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-white"
-            >
+            <button type="submit" className="btn btn-primary min-h-12 text-base">
               {t("sendCode")}
             </button>
           </form>
@@ -304,7 +297,7 @@ export function AccountClient({ locale }: { locale: string }) {
           <form onSubmit={handleVerifyOtp} className="flex flex-col gap-3">
             {devCode && (
               <p
-                className="rounded-md border border-accent bg-bg p-3 text-start text-sm"
+                className="rounded-2xl border border-accent/30 bg-accent-soft p-3.5 text-start text-sm"
                 data-testid="dev-otp"
               >
                 {t("devCodeNotice")} <strong>{devCode}</strong>
@@ -317,58 +310,48 @@ export function AccountClient({ locale }: { locale: string }) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={t("codePlaceholder")}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3 text-sm"
+              className="field text-sm"
             />
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-accent px-4 text-sm font-medium text-white"
-            >
+            <button type="submit" className="btn btn-primary min-h-12 text-base">
               {t("verifyCode")}
             </button>
           </form>
         )}
 
-        {statusMsg && <p className="mt-3 text-start text-sm text-accent">{statusMsg}</p>}
+        {statusMsg && <p className="mt-3 text-start text-sm font-medium text-accent">{statusMsg}</p>}
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-5">
+      <section className="card-3d flex flex-wrap items-center justify-between gap-3 p-6">
         <div className="text-start">
           <p className="text-sm text-muted">{t("signedInAs")}</p>
-          <strong>{user.email || user.phoneE164 || user.id}</strong>
-          {user.isMinor && <p className="mt-1 text-xs font-medium text-accent">🛡️ {t("minorBadge")}</p>}
+          <strong className="text-lg">{user.email || user.phoneE164 || user.id}</strong>
+          {user.isMinor && <p className="mt-1 text-xs font-semibold text-accent">🛡️ {t("minorBadge")}</p>}
           {(user.role === "editor" || user.role === "admin") && (
             <p className="mt-2">
-              <Link
-                href="/admin"
-                className="inline-flex min-h-11 items-center rounded-md border border-accent px-3 text-xs font-medium text-accent"
-              >
+              <Link href="/admin" className="btn btn-secondary min-h-10 text-xs text-accent">
                 {t("editorConsoleLink")}
               </Link>
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="min-h-11 rounded-lg border border-border px-4 text-sm"
-        >
+        <button type="button" onClick={() => void handleLogout()} className="btn btn-secondary">
           {t("logout")}
         </button>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <h2 className="mb-4 text-start text-lg font-bold">{t("profileTitle")}</h2>
-        <form onSubmit={handleSaveProfile} className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-start text-sm">
+      <section className="card-3d p-6">
+        <h2 className="mb-4 text-start text-lg font-extrabold">{t("profileTitle")}</h2>
+        <form onSubmit={handleSaveProfile} className="grid gap-3.5 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("educationLevel")}</span>
             <select
               value={eduLevel}
               onChange={(e) => setEduLevel(e.target.value as "grade12" | "undergrad" | "graduate" | "other")}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             >
               <option value="grade12">{t("levelGrade12")}</option>
               <option value="undergrad">{t("levelUndergrad")}</option>
@@ -377,7 +360,7 @@ export function AccountClient({ locale }: { locale: string }) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("gpaLabel")}</span>
             <input
               type="number"
@@ -386,11 +369,11 @@ export function AccountClient({ locale }: { locale: string }) {
               step="0.1"
               value={gpa}
               onChange={(e) => setGpa(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("birthYearLabel")}</span>
             <input
               type="number"
@@ -398,11 +381,11 @@ export function AccountClient({ locale }: { locale: string }) {
               max={2025}
               value={birthYear}
               onChange={(e) => setBirthYear(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("workExpLabel")}</span>
             <input
               type="number"
@@ -410,39 +393,36 @@ export function AccountClient({ locale }: { locale: string }) {
               max={40}
               value={workExp}
               onChange={(e) => setWorkExp(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm sm:col-span-2">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold sm:col-span-2">
             <span>{t("fieldLabel")}</span>
             <input
               type="text"
               value={fieldOfStudy}
               onChange={(e) => setFieldOfStudy(e.target.value)}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
           <div className="sm:col-span-2">
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-accent px-5 text-sm font-medium text-white"
-            >
+            <button type="submit" className="btn btn-primary px-6">
               {t("saveProfile")}
             </button>
           </div>
         </form>
-        {statusMsg && <p className="mt-3 text-start text-sm text-accent">{statusMsg}</p>}
+        {statusMsg && <p className="mt-3 text-start text-sm font-medium text-accent">{statusMsg}</p>}
       </section>
 
       {/* M4 Telegram Alerts & Notification Preferences */}
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <h2 className="text-start text-lg font-bold">{t("alertsTitle")}</h2>
+      <section className="card-3d p-6">
+        <h2 className="text-start text-lg font-extrabold">{t("alertsTitle")}</h2>
         <p className="mt-1 text-start text-xs text-muted">{t("alertsSubtitle")}</p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-bg p-3 text-start text-sm">
-          <span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg p-4 text-start text-sm">
+          <span className="font-medium">
             {notif?.telegram.active
               ? `✅ ${t("telegramLinked")}`
               : notif?.telegram.linked
@@ -453,7 +433,7 @@ export function AccountClient({ locale }: { locale: string }) {
             <button
               type="button"
               onClick={() => void handleGenerateTelegramCode()}
-              className="min-h-11 rounded-lg bg-accent px-4 text-xs font-medium text-white"
+              className="btn btn-primary text-xs"
             >
               {t("generateLinkCode")}
             </button>
@@ -461,7 +441,7 @@ export function AccountClient({ locale }: { locale: string }) {
               <button
                 type="button"
                 onClick={() => void handleUnlinkTelegram()}
-                className="min-h-11 rounded-lg border border-border bg-surface px-3 text-xs text-muted"
+                className="btn btn-secondary text-xs text-muted"
               >
                 {t("unlinkTelegram")}
               </button>
@@ -471,7 +451,7 @@ export function AccountClient({ locale }: { locale: string }) {
 
         {linkCode && (
           <div
-            className="mt-3 rounded-lg border border-accent bg-bg p-3 text-start text-xs"
+            className="mt-3 rounded-2xl border border-accent/40 bg-accent-soft p-4 text-start text-xs"
             data-testid="telegram-link-code"
           >
             <p className="text-muted">{t("linkCodeHint")}</p>
@@ -483,7 +463,7 @@ export function AccountClient({ locale }: { locale: string }) {
                 href={linkCode.deepLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-accent px-3 text-xs font-medium text-accent"
+                className="btn btn-secondary mt-2 text-xs text-accent"
               >
                 {t("openInTelegram")}
               </a>
@@ -491,13 +471,13 @@ export function AccountClient({ locale }: { locale: string }) {
           </div>
         )}
 
-        <form onSubmit={handleSaveAlertPrefs} className="mt-4 grid gap-3 sm:grid-cols-3">
-          <label className="flex flex-col gap-1 text-start text-sm">
+        <form onSubmit={handleSaveAlertPrefs} className="mt-4 grid gap-3.5 sm:grid-cols-3">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("digestFrequency")}</span>
             <select
               value={digestFreq}
               onChange={(e) => setDigestFreq(e.target.value as "daily" | "weekly" | "off")}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             >
               <option value="daily">{t("digestDaily")}</option>
               <option value="weekly">{t("digestWeekly")}</option>
@@ -505,7 +485,7 @@ export function AccountClient({ locale }: { locale: string }) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("quietStartLabel")}</span>
             <input
               type="number"
@@ -513,11 +493,11 @@ export function AccountClient({ locale }: { locale: string }) {
               max={23}
               value={quietStart}
               onChange={(e) => setQuietStart(Number(e.target.value))}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-start text-sm">
+          <label className="flex flex-col gap-1.5 text-start text-sm font-semibold">
             <span>{t("quietEndLabel")}</span>
             <input
               type="number"
@@ -525,13 +505,14 @@ export function AccountClient({ locale }: { locale: string }) {
               max={23}
               value={quietEnd}
               onChange={(e) => setQuietEnd(Number(e.target.value))}
-              className="min-h-11 rounded-lg border border-border bg-bg px-3"
+              className="field"
             />
           </label>
 
-          <label className="flex min-h-11 items-center gap-2 text-start text-sm sm:col-span-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-start text-sm font-medium sm:col-span-3">
             <input
               type="checkbox"
+              className="accent-[var(--color-accent)]"
               checked={deadlineReminders}
               onChange={(e) => setDeadlineReminders(e.target.checked)}
             />
@@ -539,30 +520,19 @@ export function AccountClient({ locale }: { locale: string }) {
           </label>
 
           <div className="sm:col-span-3">
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg border border-accent px-4 text-sm font-medium text-accent"
-            >
+            <button type="submit" className="btn btn-secondary text-accent">
               {t("saveAlertPrefs")}
             </button>
           </div>
         </form>
-        {alertStatus && <p className="mt-2 text-start text-sm text-accent">{alertStatus}</p>}
+        {alertStatus && <p className="mt-2 text-start text-sm font-medium text-accent">{alertStatus}</p>}
       </section>
 
       <section className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => void handleExport()}
-          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-4 text-sm"
-        >
+        <button type="button" onClick={() => void handleExport()} className="btn btn-secondary">
           {t("exportData")}
         </button>
-        <button
-          type="button"
-          onClick={() => void handleDelete()}
-          className="min-h-11 rounded-lg border border-border bg-surface px-4 text-sm text-muted"
-        >
+        <button type="button" onClick={() => void handleDelete()} className="btn btn-ghost text-muted">
           {t("deleteAccount")}
         </button>
       </section>

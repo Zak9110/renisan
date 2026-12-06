@@ -3,7 +3,8 @@
 // flaky connectivity in Iraq. Never caches OTP/auth/admin endpoints or mutations.
 
 // DATA_CACHE holds personal responses: AccountClient deletes it on logout and account deletion.
-const STATIC_CACHE = "renisan-static-v1";
+// Bump STATIC_CACHE when cached asset rules change: activate deletes every other cache name.
+const STATIC_CACHE = "renisan-static-v2";
 const DATA_CACHE = "renisan-data-v1";
 
 const PRECACHE_URLS = ["/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-512.svg"];
@@ -74,8 +75,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for immutable Next static assets and icons
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  // Icons and visuals keep their file names when replaced: serve the cached copy at once,
+  // then refresh it in the background so a new image shows on the next visit.
+  if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/visuals/")) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        const refresh = fetch(req)
+          .then((res) => {
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          })
+          .catch(() => cached || Response.error());
+        if (cached) {
+          event.waitUntil(refresh.catch(() => {}));
+          return cached;
+        }
+        return refresh;
+      }),
+    );
+    return;
+  }
+
+  // Cache-first for Next static assets: production file names carry a content hash.
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>

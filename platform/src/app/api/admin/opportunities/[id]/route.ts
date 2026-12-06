@@ -4,6 +4,28 @@ import { isEditorOrAdmin, reviewOpportunity } from "@/lib/admin/service";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { httpUrl } from "@/lib/api-guard";
 import { getDb } from "@/lib/db-singleton";
+import { isSafeMediaUrl } from "@/lib/media";
+
+const mediaUrl = z
+  .string()
+  .trim()
+  .max(1000)
+  .refine((u) => isSafeMediaUrl(u, { allowLocalVisual: true }), "invalid_media_url");
+
+const mediaItemSchema = z.object({
+  kind: z.enum(["image", "video", "poster"]),
+  url: mediaUrl,
+  thumbnailUrl: mediaUrl.optional(),
+  caption: z
+    .object({
+      ar: z.string().max(300).optional(),
+      ckb: z.string().max(300).optional(),
+      kmr: z.string().max(300).optional(),
+      en: z.string().max(300).optional(),
+    })
+    .optional(),
+  alt: z.string().max(200).optional(),
+});
 
 const idSchema = z.string().uuid();
 const i18nSchema = z.object({
@@ -34,6 +56,8 @@ const patchSchema = z.object({
   providerName: z.string().min(1).max(200).optional(),
   sourceUrl: httpUrl.optional(),
   applyUrl: httpUrl.nullable().optional(),
+  imageUrl: mediaUrl.nullable().optional().or(z.literal("")),
+  media: z.array(mediaItemSchema).max(12).optional(),
   deadline: z.string().nullable().optional(),
   deadlineStatus: z.enum(["confirmed", "estimated", "unknown"]).optional(),
   rolling: z.boolean().optional(),
@@ -62,7 +86,9 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     return NextResponse.json({ error: "invalid_input" }, { status: 400 });
   }
 
-  const { deadline, ...rest } = parsed.data;
+  const { deadline, imageUrl, ...rest } = parsed.data;
+  const normalizedImageUrl =
+    imageUrl === undefined ? undefined : imageUrl === null || imageUrl === "" ? null : imageUrl;
   const parsedDeadline =
     deadline === undefined
       ? undefined
@@ -77,6 +103,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   const db = await getDb();
   const result = await reviewOpportunity(db, user.id, user.role, id, {
     ...rest,
+    ...(normalizedImageUrl !== undefined ? { imageUrl: normalizedImageUrl } : {}),
     deadline: parsedDeadline,
   });
 

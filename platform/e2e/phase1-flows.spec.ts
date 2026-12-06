@@ -9,7 +9,7 @@ test("PWA manifest and service worker are served", async ({ request }) => {
 
   const swRes = await request.get("/sw.js");
   expect(swRes.ok()).toBe(true);
-  expect(await swRes.text()).toContain("renisan-static-v1");
+  expect(await swRes.text()).toMatch(/renisan-static-v\d+/);
 });
 
 for (const { locale, dir } of [
