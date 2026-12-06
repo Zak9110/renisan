@@ -7,7 +7,7 @@ const dist = path.resolve('dist');
 const read = (f) => fs.readFileSync(path.join(dist, f), 'utf8');
 const must = (f) => assert(fs.existsSync(path.join(dist, f)), `dist/${f} missing`);
 
-for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'data/meta.json', 'og-image.png', 'icons/icon-512.png']) must(f);
+for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'data/meta.json', 'og-image.png', 'icons/icon-512.png', 'visuals/type-scholarship.jpg', 'visuals/type-exchange.jpg']) must(f);
 
 const meta = JSON.parse(read('data/meta.json'));
 const dataFiles = [

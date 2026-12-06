@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'preact/hooks';
 import { Icon } from './Icon';
+import { TiltCard } from './TiltCard';
 import { useI18n } from '../hooks/useI18n';
 import type { Scholarship } from '../lib/types';
 import { getEffectiveStatus, isDeadlinePassed } from '../lib/status';
@@ -8,6 +9,7 @@ import { isWishlisted, toggleWishlist, onWishlistChange } from '../lib/wishlist'
 import { downloadScholarshipIcs } from '../lib/calendar';
 import { fillTemplate, formatDate } from '../lib/format';
 import { pickLocalized, type TranslationKeys } from '../lib/i18n';
+import { visualForType } from '../lib/media';
 import type { MatchReason, MatchReasonCode, MatchResult } from '../lib/matcher';
 
 interface ScholarshipCardProps {
@@ -100,12 +102,51 @@ export function ScholarshipCard({ scholarship, studentGpa, match }: ScholarshipC
   };
 
   const verdictClass = match ? `scholarship-card--verdict-${match.verdict.toLowerCase()}` : '';
+  const fallbackCover = visualForType(scholarship.type);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const coverSrc = scholarship.image_url && !coverFailed ? scholarship.image_url : fallbackCover;
+  const typeLabel =
+    scholarship.type === 'full_scholarship'
+      ? t('scholarshipFullScholarship')
+      : scholarship.type === 'partial_scholarship'
+        ? t('scholarshipPartialScholarship')
+        : scholarship.type === 'exchange'
+          ? t('scholarshipExchange')
+          : t('scholarshipFellowship');
 
   return (
+    <TiltCard>
     <article
       class={`scholarship-card ${isDiscontinued ? 'scholarship-card--discontinued' : ''} ${verdictClass}`}
       aria-labelledby={`sch-title-${scholarship.id}`}
     >
+      <div class="opportunity-cover">
+        <img
+          src={coverSrc}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          onError={() => { if (!coverFailed) setCoverFailed(true); }}
+          class="opportunity-cover__img"
+        />
+        <div aria-hidden="true" class="opportunity-cover__scrim" />
+        <div class="opportunity-cover__top">
+          <span class="glass-pill">
+            {scholarship.country_flag} {localizePlace(scholarship.country, lang)}
+          </span>
+          <span class="glass-pill glass-pill--gold">{typeLabel}</span>
+        </div>
+        {daysRemaining != null && daysRemaining <= 30 && (
+          <div class="opportunity-cover__bottom">
+            <span class="glass-pill glass-pill--gold">
+              {daysRemaining <= 7 ? `${t('deadlineUrgent')} · ` : ''}
+              {tf('daysRemaining', { days: daysRemaining })}
+            </span>
+          </div>
+        )}
+      </div>
+
       <div class="scholarship-card__header">
         <div class="scholarship-card__title-group">
           <span class="scholarship-card__country">
@@ -315,5 +356,6 @@ export function ScholarshipCard({ scholarship, studentGpa, match }: ScholarshipC
         )}
       </div>
     </article>
+    </TiltCard>
   );
 }

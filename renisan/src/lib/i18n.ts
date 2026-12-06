@@ -30,7 +30,7 @@ export const LANG_CONFIG: Record<Language, LangConfig> = {
     label: 'عربي',
     name: 'العربية',
     bcp47: 'ar-IQ',
-    fontFamily: "'Vazirmatn', system-ui, sans-serif",
+    fontFamily: "'Noto Sans Arabic', 'Vazirmatn', system-ui, sans-serif",
     script: 'arab',
     fallbacks: ['ckb', 'en', 'kmr'],
     months: ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
@@ -41,7 +41,7 @@ export const LANG_CONFIG: Record<Language, LangConfig> = {
     label: 'کوردی',
     name: 'کوردی سۆرانی',
     bcp47: 'ckb',
-    fontFamily: "'Vazirmatn', system-ui, sans-serif",
+    fontFamily: "'Noto Sans Arabic', 'Vazirmatn', system-ui, sans-serif",
     script: 'arab',
     fallbacks: ['ar', 'en', 'kmr'],
     months: ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران', 'تەممووز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم'],
@@ -52,7 +52,7 @@ export const LANG_CONFIG: Record<Language, LangConfig> = {
     label: 'Kurdî',
     name: 'Kurdî (Kurmancî)',
     bcp47: 'kmr-Latn',
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     script: 'latn',
     fallbacks: ['en', 'ckb', 'ar'],
     months: ['Kanûna Paşîn', 'Sibat', 'Adar', 'Nîsan', 'Gulan', 'Hezîran', 'Tîrmeh', 'Tebax', 'Îlon', 'Cotmeh', 'Mijdar', 'Kanûna Pêşîn'],
@@ -63,7 +63,7 @@ export const LANG_CONFIG: Record<Language, LangConfig> = {
     label: 'EN',
     name: 'English',
     bcp47: 'en',
-    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     script: 'latn',
     fallbacks: ['kmr', 'ar', 'ckb'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -431,6 +431,95 @@ export interface TranslationKeys {
   stageGotIt: string;
   stageRejected: string;
   itemNotePlaceholder: string;
+
+  // Glazed Brick redesign: Average Meter, Home Highlights & Student Guides
+  navGuides: string;
+  scholarshipTypeLabel: string;
+  viewAll: string;
+  statUniversities: string;
+  heroBadge: string;
+  heroTitleLead: string;
+  heroTitleAccent: string;
+  heroCtaBrowse: string;
+  heroCtaGuides: string;
+  meterQuickAverage: string;
+  meterQuickSubmit: string;
+  meterReach: string;
+  meterIdle: string;
+  meterHint: string;
+  meterSource: string;
+  meterEmpty: string;
+  meterChart: string;
+  meterSystemAll: string;
+  meterSystemFederal: string;
+  meterSystemKrg: string;
+  closingTitle: string;
+  closingSubtitle: string;
+  categoriesTitle: string;
+  categoriesSubtitle: string;
+  verdictTitle: string;
+  verdictGoDesc: string;
+  verdictMaybeDesc: string;
+  verdictNoGoDesc: string;
+  trustTitle: string;
+  trust1Title: string;
+  trust1Body: string;
+  trust2Title: string;
+  trust2Body: string;
+  trust3Title: string;
+  trust3Body: string;
+  trust4Title: string;
+  trust4Body: string;
+  faqTitle: string;
+  faq1Q: string;
+  faq1A: string;
+  faq2Q: string;
+  faq2A: string;
+  faq3Q: string;
+  faq3A: string;
+  guidesTitle: string;
+  guidesSubtitle: string;
+  guidesContents: string;
+  guidesDisclaimer: string;
+  guideCtaChecker: string;
+  guideCtaLists: string;
+  guideCtaVerified: string;
+  guideCtaDeadlines: string;
+  guideChancesTitle: string;
+  guideChancesIntro: string;
+  guideChancesStep1: string;
+  guideChancesStep2: string;
+  guideChancesStep3: string;
+  guideChancesStep4: string;
+  guideDocsTitle: string;
+  guideDocsIntro: string;
+  guideDocsStep1: string;
+  guideDocsStep2: string;
+  guideDocsStep3: string;
+  guideDocsStep4: string;
+  guideDocsStep5: string;
+  guideScamsTitle: string;
+  guideScamsIntro: string;
+  guideScamsStep1: string;
+  guideScamsStep2: string;
+  guideScamsStep3: string;
+  guideScamsStep4: string;
+  guideEssayTitle: string;
+  guideEssayIntro: string;
+  guideEssayStep1: string;
+  guideEssayStep2: string;
+  guideEssayStep3: string;
+  guideEssayStep4: string;
+  guideOfflineTitle: string;
+  guideOfflineIntro: string;
+  guideOfflineStep1: string;
+  guideOfflineStep2: string;
+  guideOfflineStep3: string;
+  guideDeadlinesTitle: string;
+  guideDeadlinesIntro: string;
+  guideDeadlinesStep1: string;
+  guideDeadlinesStep2: string;
+  guideDeadlinesStep3: string;
 }
 
 // Default language

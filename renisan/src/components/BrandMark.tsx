@@ -1,14 +1,51 @@
+import { useId } from 'preact/hooks';
+
 /**
- * The Renisan mark: a graduation cap inside a ring, drawn flat in the brand gold
- * (currentColor, set by .brand-mark) so it follows the theme.
+ * The Renisan mark: a mortarboard on a lapis glazed tile, with a gold tassel
+ * and a gold brick course along the base (inspired by the Ishtar Gate).
  */
-export function BrandMark({ size = 32 }: { size?: number }) {
+export function BrandMark({ size = 34 }: { size?: number }) {
+  const uid = useId().replace(/:/g, '');
   return (
-    <svg class="brand-mark" aria-hidden="true" viewBox="0 0 32 32" width={size} height={size} fill="none">
-      <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2.5" opacity="0.4" />
-      <path d="M6.5 13.5 16 9l9.5 4.5L16 18z" fill="currentColor" />
-      <path d="M10.5 15.8v4.2c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M25.5 13.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    <svg
+      class="brand-mark"
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 192 192"
+      width={size}
+      height={size}
+    >
+      <defs>
+        <linearGradient id={`brand-bg-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#3a63e0" />
+          <stop offset="60%" stop-color="#2142b5" />
+          <stop offset="100%" stop-color="#13287a" />
+        </linearGradient>
+      </defs>
+      <rect width="192" height="192" rx="44" fill={`url(#brand-bg-${uid})`} />
+      <rect
+        x="3"
+        y="3"
+        width="186"
+        height="186"
+        rx="41"
+        fill="none"
+        stroke="#ffffff"
+        stroke-opacity="0.18"
+        stroke-width="3"
+      />
+      <g fill="#edb43a">
+        <rect x="30" y="150" width="40" height="12" rx="2.5" />
+        <rect x="76" y="150" width="40" height="12" rx="2.5" />
+        <rect x="122" y="150" width="40" height="12" rx="2.5" />
+      </g>
+      <path d="M96 36L156 66L96 96L36 66L96 36Z" fill="#ffffff" />
+      <path
+        d="M58 82V112C58 124 75 134 96 134C117 134 134 124 134 112V82L96 101L58 82Z"
+        fill="#dfe7ff"
+      />
+      <rect x="147" y="69" width="8" height="40" rx="4" fill="#edb43a" />
+      <circle cx="151" cy="114" r="7" fill="#edb43a" />
     </svg>
   );
 }

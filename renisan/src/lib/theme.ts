@@ -49,7 +49,7 @@ function apply(): void {
   root.setAttribute('data-theme', resolved);
   root.style.colorScheme = resolved;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.content = resolved === 'light' ? '#f8fafc' : '#0f172a';
+  if (meta) meta.content = resolved === 'light' ? '#f4f6fb' : '#081333';
   listeners.forEach((fn) => fn(current, resolved));
 }
 

@@ -1,82 +1,90 @@
 /**
- * Renisan Design System — Design Tokens
- * Brand: ink navy ground, one gold accent used flat (no glows, no gradients on
- * type), Vazirmatn for Arabic script and Lexend for Latin display.
+ * Renisan Design System — "Glazed brick" Design Tokens
+ * Lapis and gold from the Ishtar Gate's glazed bricks; turquoise glaze for verified/GO.
+ * Strictly logical CSS properties across components (RTL + LTR).
  */
 
 :root {
-  /* ============================================
-   * 1. Color Palette (Dark Mode Primary)
-   * ============================================ */
-  --color-bg-primary: #0a1020;        /* Deep navy, almost black */
-  --color-bg-secondary: #0f172a;      /* Dark slate */
-  --color-bg-tertiary: #1e293b;       /* Medium slate */
-  --color-bg-card: #121b2f;           /* Card background with slight blue tint */
-  --color-bg-card-hover: #17223a;     /* Card hover */
-  --color-bg-input: #0c1426;          /* Input field background */
-  --color-surface-glass: rgba(255, 255, 255, 0.05); /* Glassmorphism surface */
-  --color-border: rgba(148, 163, 196, 0.16);        /* Subtle border */
-  --color-border-subtle: rgba(148, 163, 196, 0.08);
-  --color-border-focus: rgba(245, 158, 11, 0.5);    /* Focus state outline/border */
-  --color-border-hover: rgba(245, 158, 11, 0.25);
+  /* Fixed brand colors (same in both light and dark themes) */
+  --lapis-night: #081333;
+  --lapis-deep: #0d1d4d;
+  --lapis-glaze: #2a4fc4;
+  --gold-glaze: #edb43a;
+  --turquoise-glaze: #23b5a8;
 
   /* ============================================
-   * 2. Accent Colors (Gold / Amber)
+   * 1. Color Palette (Dark Mode)
    * ============================================ */
-  --color-accent: #f59e0b;            /* Gold / amber — aspiration, warmth */
-  --color-accent-light: #fbbf24;
-  --color-accent-dark: #d97706;
-  --color-accent-glow: rgba(245, 158, 11, 0.12);
-  --color-accent-glow-strong: rgba(245, 158, 11, 0.35);
-  --color-accent-gradient: linear-gradient(#f59e0b, #f59e0b);  /* flat: kept as a token so old rules stay valid */
+  --color-bg-primary: #060c1e;        /* Deep lapis night */
+  --color-bg-secondary: #0a1228;      /* Recessed lapis */
+  --color-bg-tertiary: #142048;       /* Elevated lapis surface */
+  --color-bg-card: #0d1630;           /* Card surface */
+  --color-bg-card-hover: #121e42;     /* Card hover */
+  --color-bg-input: #081026;          /* Input field background */
+  --color-surface-glass: rgba(143, 168, 255, 0.07);
+  --color-border: #1e2a52;
+  --color-border-subtle: rgba(143, 168, 255, 0.12);
+  --color-border-focus: rgba(237, 180, 58, 0.55);
+  --color-border-hover: rgba(143, 168, 255, 0.35);
+
+  /* ============================================
+   * 2. Accent Colors (Gold Glaze & Lapis)
+   * ============================================ */
+  --color-accent: #edb43a;            /* Gold glaze */
+  --color-accent-light: #f5c65a;
+  --color-accent-dark: #c9921e;
+  --color-accent-lapis: #8fa8ff;
+  --color-accent-soft: #16224f;
+  --color-accent-glow: rgba(237, 180, 58, 0.14);
+  --color-accent-glow-strong: rgba(237, 180, 58, 0.32);
+  --color-accent-gradient: linear-gradient(180deg, #f2c14e, #edb43a);
 
   /* ============================================
    * 3. Text Colors
    * ============================================ */
-  --color-text-primary: #f1f5f9;      /* Near white */
-  --color-text-secondary: #94a3b8;    /* Muted blue-gray */
-  --color-text-tertiary: #8b9bb4;     /* Caption text — ≥4.5:1 on card backgrounds */
-  --color-text-accent: #fbbf24;       /* Gold text accent */
-  --color-text-on-accent: #0a0f1e;    /* High contrast dark text on gold buttons */
+  --color-text-primary: #ecf0fb;
+  --color-text-secondary: #9aa6c6;
+  --color-text-tertiary: #8492b8;
+  --color-text-accent: #f2c14e;
+  --color-text-on-accent: #1c1302;
 
   /* ============================================
    * 4. Semantic Status Colors
    * ============================================ */
-  --color-success: #22c55e;           /* Green for eligible / open */
-  --color-success-bg: rgba(34, 197, 94, 0.12);
-  --color-success-border: rgba(34, 197, 94, 0.3);
+  --color-success: #4fd8b4;           /* Turquoise glaze */
+  --color-success-bg: rgba(35, 181, 168, 0.14);
+  --color-success-border: rgba(79, 216, 180, 0.35);
 
-  --color-warning: #eab308;           /* Amber for close / upcoming */
-  --color-warning-bg: rgba(234, 179, 8, 0.12);
-  --color-warning-border: rgba(234, 179, 8, 0.3);
+  --color-warning: #f2c14e;
+  --color-warning-bg: rgba(242, 193, 78, 0.14);
+  --color-warning-border: rgba(242, 193, 78, 0.34);
 
-  --color-danger: #ef4444;            /* Red for below cutoff / closed */
-  --color-danger-bg: rgba(239, 68, 68, 0.12);
-  --color-danger-border: rgba(239, 68, 68, 0.3);
+  --color-danger: #ff8e8e;
+  --color-danger-bg: rgba(255, 142, 142, 0.12);
+  --color-danger-border: rgba(255, 142, 142, 0.32);
 
-  --color-info: #3b82f6;              /* Blue for info / verified notes */
-  --color-info-bg: rgba(59, 130, 246, 0.12);
-  --color-info-border: rgba(59, 130, 246, 0.3);
+  --color-info: #5cc2ff;
+  --color-info-bg: rgba(92, 194, 255, 0.12);
+  --color-info-border: rgba(92, 194, 255, 0.32);
 
   /* ============================================
    * 5. Typography
    * ============================================ */
-  --font-arabic: 'Vazirmatn', system-ui, sans-serif;
-  --font-latin: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Display face for headings and the wordmark; RTL pages switch it to Vazirmatn (fonts.css) */
-  --font-display: 'Lexend', 'Vazirmatn', system-ui, sans-serif;
+  --font-arabic: 'Noto Sans Arabic', 'Vazirmatn', system-ui, sans-serif;
+  --font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', 'Noto Kufi Arabic', 'Vazirmatn', system-ui, sans-serif;
 
   /* Font sizes (modular scale) */
-  --text-2xs: 0.6875rem;              /* 11px */
-  --text-xs: 0.75rem;                 /* 12px */
-  --text-sm: 0.875rem;                /* 14px */
-  --text-base: 1rem;                  /* 16px */
-  --text-lg: 1.125rem;                /* 18px */
-  --text-xl: 1.25rem;                 /* 20px */
-  --text-2xl: 1.5rem;                 /* 24px */
-  --text-3xl: 1.875rem;               /* 30px */
-  --text-4xl: 2.25rem;                /* 36px */
-  --text-5xl: 2.75rem;                /* 44px */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 2.75rem;
 
   /* Font weights */
   --font-normal: 400;
@@ -93,174 +101,155 @@
   /* ============================================
    * 6. Spacing System (4px base)
    * ============================================ */
-  --space-1: 0.25rem;                 /* 4px */
-  --space-2: 0.5rem;                  /* 8px */
-  --space-3: 0.75rem;                 /* 12px */
-  --space-4: 1rem;                    /* 16px */
-  --space-5: 1.25rem;                 /* 20px */
-  --space-6: 1.5rem;                  /* 24px */
-  --space-8: 2rem;                    /* 32px */
-  --space-10: 2.5rem;                 /* 40px */
-  --space-12: 3rem;                   /* 48px */
-  --space-16: 4rem;                   /* 64px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
 
   /* ============================================
    * 7. Border Radius & Shadows
    * ============================================ */
-  --radius-xs: 0.25rem;               /* 4px */
-  --radius-sm: 0.375rem;              /* 6px */
-  --radius-md: 0.5rem;                /* 8px */
-  --radius-lg: 0.75rem;               /* 12px */
-  --radius-xl: 1rem;                  /* 16px */
-  --radius-2xl: 1.5rem;               /* 24px */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-glow-lg: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 52px -22px rgba(0, 0, 0, 0.85);
+  --shadow-xl: 0 20px 30px -8px rgba(0, 0, 0, 0.75);
+  --shadow-glow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-glow-lg: 0 6px 18px rgba(0, 0, 0, 0.45);
 
   /* ============================================
    * 8. Transitions
    * ============================================ */
   --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-normal: 220ms;
+  --ease-default: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ============================================
-   * 9. Breakpoints (Reference Tokens)
+   * 9. Breakpoints
    * ============================================ */
   --bp-mobile: 320px;
   --bp-tablet: 640px;
   --bp-desktop: 1024px;
 
-  /* Page background and sticky bars (re-mapped by the light theme) */
-  --bg-page-image: radial-gradient(ellipse 70% 40% at 50% -10%, rgba(59, 99, 186, 0.12), transparent 70%);
-  --bg-sticky-bar: rgba(10, 16, 32, 0.9);
+  --bg-page-image: none;
+  --bg-sticky-bar: rgba(6, 12, 30, 0.9);
 }
 
 /* ============================================
- * Light theme — same tokens, re-mapped.
- * Applied by src/lib/theme.ts via <html data-theme="light"> (student choice
- * or OS preference in "system" mode). Dark stays the default.
+ * Light theme — Glazed brick daylight palette
  * ============================================ */
 :root[data-theme="light"] {
-  --color-bg-primary: #f5f6f9;
-  --color-bg-secondary: #ffffff;
-  --color-bg-tertiary: #eceff5;
+  --color-bg-primary: #f4f6fb;
+  --color-bg-secondary: #ebeff8;
+  --color-bg-tertiary: #e2e8fa;
   --color-bg-card: #ffffff;
-  --color-bg-card-hover: #f8fafc;
+  --color-bg-card-hover: #f8faff;
   --color-bg-input: #ffffff;
-  --color-surface-glass: rgba(15, 23, 42, 0.04);
-  --color-border: rgba(15, 26, 46, 0.12);
-  --color-border-subtle: rgba(15, 23, 42, 0.06);
-  --color-border-focus: rgba(180, 83, 9, 0.55);
-  --color-border-hover: rgba(180, 83, 9, 0.3);
+  --color-surface-glass: rgba(33, 66, 181, 0.05);
+  --color-border: #dce2ef;
+  --color-border-subtle: rgba(12, 21, 48, 0.07);
+  --color-border-focus: rgba(33, 66, 181, 0.55);
+  --color-border-hover: rgba(33, 66, 181, 0.35);
 
-  --color-accent: #b45309;
-  --color-accent-light: #d97706;
-  --color-accent-dark: #92400e;
-  --color-accent-glow: rgba(217, 119, 6, 0.14);
-  --color-accent-glow-strong: rgba(217, 119, 6, 0.3);
-  --color-accent-gradient: linear-gradient(#b45309, #b45309);
+  --color-accent: #2142b5;            /* Lapis glaze */
+  --color-accent-light: #2a4fc4;
+  --color-accent-dark: #172f86;
+  --color-accent-lapis: #2142b5;
+  --color-accent-soft: #e2e8fa;
+  --color-accent-glow: rgba(33, 66, 181, 0.14);
+  --color-accent-glow-strong: rgba(33, 66, 181, 0.24);
+  --color-accent-gradient: linear-gradient(180deg, #2a4fc4, #2142b5);
 
-  --color-text-primary: #0f1a2e;
-  --color-text-secondary: #475569;
-  --color-text-tertiary: #526178;
-  --color-text-accent: #9a3412;
+  --color-text-primary: #0c1530;
+  --color-text-secondary: #525e7a;
+  --color-text-tertiary: #5d6a87;
+  --color-text-accent: #2142b5;
   --color-text-on-accent: #ffffff;
 
-  --color-success: #15803d;
-  --color-success-bg: rgba(21, 128, 61, 0.1);
-  --color-success-border: rgba(21, 128, 61, 0.3);
-  --color-warning: #a16207;
-  --color-warning-bg: rgba(161, 98, 7, 0.1);
-  --color-warning-border: rgba(161, 98, 7, 0.3);
-  --color-danger: #b91c1c;
-  --color-danger-bg: rgba(185, 28, 28, 0.08);
-  --color-danger-border: rgba(185, 28, 28, 0.3);
-  --color-info: #1d4ed8;
-  --color-info-bg: rgba(29, 78, 216, 0.08);
-  --color-info-border: rgba(29, 78, 216, 0.3);
+  --color-success: #0a7558;
+  --color-success-bg: #d7f3ea;
+  --color-success-border: rgba(10, 117, 88, 0.3);
+  --color-warning: #955700;
+  --color-warning-bg: #fcefd2;
+  --color-warning-border: rgba(149, 87, 0, 0.3);
+  --color-danger: #b42727;
+  --color-danger-bg: #fce6e6;
+  --color-danger-border: rgba(180, 39, 39, 0.3);
+  --color-info: #0a6aa8;
+  --color-info-bg: #ddeffb;
+  --color-info-border: rgba(10, 106, 168, 0.3);
 
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
-  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
-  --shadow-glow: 0 1px 2px rgba(15, 23, 42, 0.08);
-  --shadow-glow-lg: 0 4px 12px rgba(15, 23, 42, 0.1);
+  --shadow-sm: 0 1px 2px rgba(12, 21, 48, 0.05);
+  --shadow-md: 0 1px 2px rgba(12, 21, 48, 0.05), 0 10px 28px -16px rgba(12, 21, 48, 0.16);
+  --shadow-lg: 0 2px 6px rgba(12, 21, 48, 0.06), 0 22px 44px -20px rgba(23, 47, 134, 0.32);
+  --shadow-xl: 0 20px 25px -5px rgba(12, 21, 48, 0.12), 0 8px 10px -6px rgba(12, 21, 48, 0.08);
+  --shadow-glow: 0 1px 2px rgba(12, 21, 48, 0.08);
+  --shadow-glow-lg: 0 6px 18px -6px rgba(33, 66, 181, 0.28);
 
   --bg-page-image: none;
-  --bg-sticky-bar: rgba(245, 246, 249, 0.92);
+  --bg-sticky-bar: rgba(244, 246, 251, 0.92);
 }
-
 
 /* ============================================
  * 10. Keyframe Animations
  * ============================================ */
-
-/* Loading spinner rotation */
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-/* Subtle glowing pulse for the offline badge */
 @keyframes pulse-glow {
   0%, 100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+    box-shadow: 0 0 0 0 rgba(35, 181, 168, 0.4);
   }
   50% {
     opacity: 0.8;
     transform: scale(1.08);
-    box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.6);
+    box-shadow: 0 0 8px 2px rgba(35, 181, 168, 0.6);
   }
 }
 
-/* Fade in with gentle vertical translation */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Slide up entrance */
 @keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Brief copied confirmation pulse */
 @keyframes flash-success {
-  0% {
-    transform: scale(1);
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes brick-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
+  to {
+    transform: scaleY(1);
+    opacity: 1;
   }
 }

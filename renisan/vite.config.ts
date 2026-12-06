@@ -37,14 +37,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx
-      includeAssets: ['favicon.ico', 'robots.txt', 'sitemap.xml', 'data/*.json', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: ['favicon.ico', 'robots.txt', 'sitemap.xml', 'data/*.json', 'icons/*.png', 'icons/*.svg', 'visuals/*.jpg'],
       manifest: {
         id: base,
         name: 'ڕێنیسان - ڕێبەری زانکۆ و سکۆلارشیپ',
         short_name: 'ڕێنیسان',
         description: 'فحص القبول الجامعي والمنح الدراسية - ڕێبەری وەرگیرانی زانکۆ و دەرفەتەکانی سکۆلارشیپ',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#081333',
+        background_color: '#081333',
         shortcuts: [
           { name: 'پشکنەری نمرە / فاحص القبول', url: `${base}?tab=checker`, icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
           { name: 'سکۆلارشیپ / المنح الدراسية', url: `${base}?tab=scholarships`, icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] }
@@ -65,7 +65,7 @@ export default defineConfig({
       workbox: {
         // Datasets are precached with each deploy, so the app works fully offline
         // and data updates ship atomically with the code that reads them.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,txt}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2,json,txt}'],
         globIgnores: ['**/og-image.png'],
         // 1,263 federal rows + fonts comfortably fit, but keep a sane ceiling
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

@@ -188,6 +188,7 @@ export interface Scholarship {
     requires_enrolled_undergrad?: boolean;
   };
   application_url: string;
+  image_url?: string;
   deadline?: string;
   /** True when `deadline` is projected from previous cycles, not officially announced */
   deadline_estimated?: boolean;
@@ -229,6 +230,7 @@ export interface CheckerFilters {
 
 export interface ScholarshipFilters {
   status?: string;
+  type?: string;
   degree_level?: string;
   country?: string;
   refugee_eligible?: boolean;

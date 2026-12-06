@@ -22,6 +22,7 @@ interface EligibilityCheckerProps {
   krgData: KRGCutoff[];
   scholarships?: Scholarship[];
   meta: DatasetMeta | null;
+  quickApply?: { score: string; stream: Stream; system: 'all' | AdmissionSystem; seq: number } | null;
   onScoreChange?: (score: number | null) => void;
   onOpenScholarshipsWithScore?: (score: number) => void;
 }
@@ -59,6 +60,7 @@ export function EligibilityChecker({
   krgData,
   scholarships = [],
   meta,
+  quickApply,
   onScoreChange,
   onOpenScholarshipsWithScore
 }: EligibilityCheckerProps) {
@@ -141,6 +143,27 @@ export function EligibilityChecker({
     setShowCompositeCalc(false);
     setShowFederalCalc(false);
   };
+
+  // Apply quick meter submission from the Hero Average Meter
+  useEffect(() => {
+    if (!quickApply) return;
+    if (quickApply.system !== 'all' && quickApply.system !== system) {
+      setSystemState(quickApply.system);
+      setGovernorate('all');
+      setStudyType('all');
+      setChannel('all');
+      setLevel('all');
+      setShowCompositeCalc(false);
+      setShowFederalCalc(false);
+    }
+    if (quickApply.score) {
+      setRawScore(quickApply.score);
+    }
+    setStream(quickApply.stream);
+    if (quickApply.stream !== 'scientific') setSubStream(undefined);
+    const el = document.getElementById('checker-workspace');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [quickApply?.seq]);
 
   const score = useMemo(() => parseScore(rawScore, maxScore), [rawScore, maxScore]);
   const hasScoreInput = normalizeDigits(rawScore) !== '';
@@ -405,7 +428,7 @@ export function EligibilityChecker({
   const pill = (active: boolean) => `pill-btn ${active ? 'pill-btn--active' : ''}`;
 
   return (
-    <div class="checker-container">
+    <div id="checker-workspace" class="checker-container">
       <SystemSelector selected={system} onSelect={setSystem} />
 
       {info && (

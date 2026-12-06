@@ -1,27 +1,29 @@
 /**
  * Renisan Design System — Typography & Font Declarations
- * Uses Vazirmatn for Arabic and Sorani Kurdish (RTL)
- * Modern system-ui font stack for Kurmanji Kurdish in Latin script (LTR)
+ * Arabic & Sorani Kurdish (RTL): Noto Sans Arabic / Vazirmatn for body, Noto Kufi Arabic for headings.
+ * Kurmanji Kurdish & English (LTR): Inter + modern system-ui stack.
  */
 
-/* Base font family assignment */
 :root {
   font-family: var(--font-arabic);
 }
 
-/* RTL languages (Arabic and Sorani Kurdish) use Vazirmatn */
 :root[dir="rtl"],
 html[dir="rtl"],
 body[dir="rtl"] {
-  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'Noto Sans Arabic', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 
-/* LTR languages (Kurmanji Kurdish Latin script) use modern Latin system-ui stack */
 :root[dir="ltr"],
 html[dir="ltr"],
 body[dir="ltr"] {
   font-family: var(--font-latin);
 }
 
-/* Display face: Lexend for Latin script, Vazirmatn's heavier cuts for Arabic script */
-:root[dir="rtl"] { --font-display: 'Vazirmatn', system-ui, sans-serif; }
+/* Display face: Noto Kufi Arabic for Arabic/Sorani headings, Inter for Latin */
+:root[dir="rtl"] {
+  --font-display: 'Noto Kufi Arabic', 'Vazirmatn', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+:root[dir="ltr"] {
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

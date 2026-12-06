@@ -26,6 +26,7 @@ import { isWishlisted, toggleWishlist, onWishlistChange } from '../lib/wishlist'
 interface ScholarshipDirectoryProps {
   scholarships: Scholarship[];
   initialStudentScore?: number | null;
+  initialTypeFilter?: string | null;
 }
 
 type EligibleMode = 'all' | 'go' | 'go_maybe';
@@ -41,13 +42,14 @@ const BUCKET_TITLE_KEY: Record<DeadlineBucket, keyof TranslationKeys> = {
   closed: 'deadlinesClosedTitle'
 };
 
-export function ScholarshipDirectory({ scholarships, initialStudentScore }: ScholarshipDirectoryProps) {
+export function ScholarshipDirectory({ scholarships, initialStudentScore, initialTypeFilter }: ScholarshipDirectoryProps) {
   const { t, tf, lang } = useI18n();
   const savedProfile = useMemo(() => getProfile(), []);
 
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [status, setStatus] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<string>(() => initialTypeFilter || 'all');
   const [degreeLevel, setDegreeLevel] = useState<string>('all');
   const [country, setCountry] = useState<string>('all');
   const [refugeeOnly, setRefugeeOnly] = useState<boolean>(false);
@@ -69,6 +71,12 @@ export function ScholarshipDirectory({ scholarships, initialStudentScore }: Scho
   const [wishlistTick, setWishlistTick] = useState(0);
 
   useEffect(() => onWishlistChange(() => setWishlistTick((n) => n + 1)), []);
+
+  useEffect(() => {
+    if (initialTypeFilter) {
+      setTypeFilter(initialTypeFilter);
+    }
+  }, [initialTypeFilter]);
 
   useEffect(() => {
     if (initialStudentScore != null && gpaInput === '') {
@@ -128,17 +136,18 @@ export function ScholarshipDirectory({ scholarships, initialStudentScore }: Scho
   const profileActive = useMemo(() => hasEligibilityProfile(eligibilityProfile), [eligibilityProfile]);
   const countries = useMemo(() => getUniqueCountries(scholarships), [scholarships]);
 
-  // Base non-personal filters (status, degree, country, refugee, keyword search)
+  // Base non-personal filters (status, type, degree, country, refugee, keyword search)
   const baseFiltered = useMemo(() => {
     const filters: ScholarshipFilters = {
       status: status === 'all' ? undefined : status,
+      type: typeFilter === 'all' ? undefined : typeFilter,
       degree_level: degreeLevel === 'all' ? undefined : degreeLevel,
       country: country === 'all' ? undefined : country,
       refugee_eligible: refugeeOnly ? true : undefined,
       search: searchQuery.trim() !== '' ? searchQuery : undefined
     };
     return filterScholarships(scholarships, filters);
-  }, [scholarships, status, degreeLevel, country, refugeeOnly, searchQuery]);
+  }, [scholarships, status, typeFilter, degreeLevel, country, refugeeOnly, searchQuery]);
 
   // Evaluate explainable verdict for each item
   const matchedEntries = useMemo(() => {
@@ -193,6 +202,7 @@ export function ScholarshipDirectory({ scholarships, initialStudentScore }: Scho
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
     status !== 'all' ||
+    typeFilter !== 'all' ||
     degreeLevel !== 'all' ||
     country !== 'all' ||
     refugeeOnly ||
@@ -202,6 +212,7 @@ export function ScholarshipDirectory({ scholarships, initialStudentScore }: Scho
   const resetFilters = () => {
     setSearchQuery('');
     setStatus('all');
+    setTypeFilter('all');
     setDegreeLevel('all');
     setCountry('all');
     setRefugeeOnly(false);
@@ -409,6 +420,19 @@ export function ScholarshipDirectory({ scholarships, initialStudentScore }: Scho
       </div>
 
       <div class="scholarship-filters">
+        <select
+          class="filter-select"
+          value={typeFilter}
+          onChange={(e) => setTypeFilter((e.target as HTMLSelectElement).value)}
+          aria-label={t('scholarshipTypeLabel')}
+        >
+          <option value="all">{t('scholarshipTypeLabel')}: {t('scholarshipFilterAll')}</option>
+          <option value="full_scholarship">{t('scholarshipFullScholarship')}</option>
+          <option value="partial_scholarship">{t('scholarshipPartialScholarship')}</option>
+          <option value="exchange">{t('scholarshipExchange')}</option>
+          <option value="fellowship">{t('scholarshipFellowship')}</option>
+        </select>
+
         <select
           class="filter-select"
           value={status}

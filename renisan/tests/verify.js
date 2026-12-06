@@ -20,6 +20,8 @@ import { sanitizeProfile, ageFromBirthYear, birthYearFromAge } from '../src/lib/
 import * as profileStore from '../src/lib/profile.ts';
 import { buildScholarshipIcs, buildMultiScholarshipIcs } from '../src/lib/calendar.ts';
 import { matchScholarship, getDeadlineBucket, getDaysUntilDeadline, hasEligibilityProfile } from '../src/lib/matcher.ts';
+import { buildCutoffSpread, seriesFor, countAtOrBelow, meterColumns, parseAverage } from '../src/lib/meter.ts';
+import { visualForType } from '../src/lib/media.ts';
 import { validateScholarship, isAggregator, findDuplicate, nameSimilarity } from '../scripts/opportunities/validate.ts';
 import { mergeCandidates, toRecord, candidateId, EXTRACT_SCHEMA, buildLeadsResearchPrompt } from '../scripts/opportunities/discover.ts';
 import { nextScholarshipId, toListing } from '../scripts/opportunities/review.ts';
@@ -282,7 +284,8 @@ suite('Translations complete in all languages', () => {
     resultsCount: ['count'], scholarshipsFound: ['count'], daysRemaining: ['days'], nearestProgram: ['score'],
     compositeBestOfApplied: ['score'], disclaimerText: ['year'], disclaimerShort: ['year'],
     footerDataSource: ['year', 'krgYear'], scoreOutOfRange: ['max'], enterScoreHint: ['max'],
-    dataYearTag: ['year'], federalDataNote: ['year'], krgDataNote: ['year']
+    dataYearTag: ['year'], federalDataNote: ['year'], krgDataNote: ['year'],
+    meterReach: ['average'], meterSource: ['lists'], meterChart: ['from', 'to']
   };
   for (const [name, dict] of [['ar', ar], ['ckb', ckb], ['kmr', kmr], ['en', en]]) {
     for (const [k, v] of Object.entries(dict)) {
@@ -794,6 +797,42 @@ suite('Explainable scholarship eligibility matcher, deadline buckets & multi-ICS
     delete globalThis.localStorage;
     delete globalThis.window;
   }
+});
+
+suite('Average meter logic, scholarship type filter & bundled 3D visuals', () => {
+  const spread = buildCutoffSpread(fedData, krgData, meta, 'en');
+  const sciAll = seriesFor(spread, 'all', 'scientific');
+  const sciFed = seriesFor(spread, 'federal', 'scientific');
+  const sciKrg = seriesFor(spread, 'krg', 'scientific');
+  assert.strictEqual(sciAll.length, sciFed.length + sciKrg.length, 'all spans federal + KRG');
+  assert.strictEqual(
+    countAtOrBelow(sciFed, 90),
+    filterFederalCutoffs(fedData, { system: 'federal', score: 90, stream: 'scientific' }).length,
+    'meter reach matches federal cutoff filter count'
+  );
+  assert.strictEqual(
+    countAtOrBelow(sciKrg, 85),
+    filterKRGCutoffs(krgData, { system: 'krg', score: 85, stream: 'scientific' }).length,
+    'meter reach matches KRG cutoff filter count'
+  );
+  const cols = meterColumns(sciAll);
+  assert(cols.length >= 51 && cols[0].value === 50, 'columns span 50..max');
+  assert.strictEqual(cols.reduce((s, c) => s + c.count, 0), sciAll.length, 'every cutoff lands in a column');
+
+  assert.strictEqual(parseAverage('92.5'), 92.5);
+  assert.strictEqual(parseAverage('٩٢،٥'), 92.5, 'Arabic-Indic digits + Arabic comma');
+  assert.strictEqual(parseAverage('۸۸.۲۵'), 88.25, 'Kurdish/Persian digits');
+  assert.strictEqual(parseAverage('35'), null, 'rejects below 40');
+  assert.strictEqual(parseAverage('120'), null, 'rejects above 110');
+
+  const exchanges = filterScholarships(schData, { type: 'exchange' });
+  assert(exchanges.length > 0 && exchanges.every((s) => s.type === 'exchange'), 'scholarship type filter works');
+
+  for (const f of ['type-scholarship.jpg', 'type-exchange.jpg', 'type-fellowship.jpg', 'type-training.jpg']) {
+    assert(fs.existsSync(path.resolve('public/visuals', f)), `public/visuals/${f} must exist`);
+  }
+  assert(visualForType('exchange').endsWith('visuals/type-exchange.jpg'), 'visualForType resolves exchange');
+  assert(visualForType('full_scholarship').endsWith('visuals/type-scholarship.jpg'), 'visualForType resolves scholarship');
 });
 
 if (failed > 0) {

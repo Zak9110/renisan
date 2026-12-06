@@ -6,7 +6,7 @@ import { BrandMark } from './BrandMark';
 // Set VITE_CONTACT_URL at build time (a mailto:, form, or social link) to show a feedback link.
 const CONTACT_URL: string | undefined = import.meta.env.VITE_CONTACT_URL || undefined;
 
-type Tab = 'checker' | 'scholarships' | 'wishlist';
+type Tab = 'checker' | 'scholarships' | 'wishlist' | 'guides';
 
 interface FooterProps {
   meta: DatasetMeta | null;
@@ -40,6 +40,7 @@ export function Footer({ meta, onNavigate }: FooterProps) {
             <li><button type="button" class="footer__link" onClick={() => go('checker')}>{t('navChecker')}</button></li>
             <li><button type="button" class="footer__link" onClick={() => go('scholarships')}>{t('navScholarships')}</button></li>
             <li><button type="button" class="footer__link" onClick={() => go('wishlist')}>{t('navWishlist')}</button></li>
+            <li><button type="button" class="footer__link" onClick={() => go('guides')}>{t('navGuides')}</button></li>
           </ul>
         </nav>
 

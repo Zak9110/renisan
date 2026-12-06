@@ -47,10 +47,10 @@ export function Header({ isOfflineReady }: HeaderProps) {
   const themeName = pref === 'system' ? t('themeSystem') : pref === 'dark' ? t('themeDark') : t('themeLight');
 
   return (
-    <header class="header" role="banner">
+    <header class="header header--lapis" role="banner">
       <div class="header__inner">
-        <a class="header__brand" href="/" aria-label={t('appName')}>
-          <span class="header__logo"><BrandMark size={34} /></span>
+        <a class="header__brand" href={import.meta.env.BASE_URL} aria-label={t('appName')}>
+          <span class="header__logo"><BrandMark size={36} /></span>
           <div class="header__lockup">
             <h1 class="header__title">{t('appName')}</h1>
             <span class="header__descriptor">{t('brandDescriptor')}</span>

@@ -227,6 +227,15 @@ export function filterScholarships(
         return false;
       }
 
+      // Opportunity type filter (full_scholarship, partial_scholarship, exchange, fellowship)
+      if (
+        filters.type &&
+        filters.type !== 'all' &&
+        item.type !== filters.type
+      ) {
+        return false;
+      }
+
       // Degree level filter (bachelor, masters, phd)
       if (
         filters.degree_level &&
