@@ -1,4 +1,8 @@
-# Renisan Workspace
+# Renisan
+
+[Live App — zak9110.github.io/renisan](https://zak9110.github.io/renisan/)
+
+University admissions eligibility checker and scholarship directory built for Iraqi students, combining a fast static PWA (`renisan/`) synced via automated n8n workflows with a full-stack Next.js + PostgreSQL platform (`platform/`).
 
 Two apps live here:
 
